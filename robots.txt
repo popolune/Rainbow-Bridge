@@ -1,0 +1,10 @@
+# 검색 노출 막기: 아래 검색엔진은 noindex 표시를 읽고 목록에서 빼도록 들어오는 것만 허용
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yeti
+User-agent: Daum
+Allow: /
+
+# 그 밖의 모든 로봇(AI 수집 봇 포함)은 접근 금지
+User-agent: *
+Disallow: /

@@ -1,0 +1,15 @@
+{
+  "name": "강아지별",
+  "short_name": "강아지별",
+  "description": "무지개다리 너머, 사랑하는 나의 강아지",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#9fd8fb",
+  "theme_color": "#9fd8fb",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
