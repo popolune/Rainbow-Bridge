@@ -164,6 +164,12 @@ input[type=range]{width:100%;height:32px;accent-color:#ff8fb1}
 .pvw canvas{display:block;width:60%;margin:0 auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.15))}
 .pvw small{color:#3e6159;font-size:13px}
 .pvw #status{color:#3e6159}
+.how{margin:0 0 14px;padding:0;list-style:none;counter-reset:n}
+.how li{position:relative;padding:0 0 12px 38px;counter-increment:n}
+.how li::before{content:counter(n);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;font:16px/28px Jua,sans-serif;text-align:center}
+.how b{display:block;font-size:16px}.how span{display:block;font-size:13px;color:var(--soft)}
+.prompt{margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:#f3eefb;font-size:13px;line-height:1.6;user-select:text;-webkit-user-select:text}
+.copy{height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px}
 .li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .li img{width:56px;height:56px;object-fit:contain;border-radius:14px;background:#f3eefb}
 .li div{flex:1}
@@ -195,22 +201,28 @@ input[type=range]{width:100%;height:32px;accent-color:#ff8fb1}
     <button class="x" data-close aria-label="닫기">×</button>
     <div id="step1">
       <h2 class="hd">강아지별로 초대하기</h2>
-      <p class="sub">아이 사진 한 장이면 돼요. 몸 전체가 나온 사진일수록 자연스러워요.</p>
-      <label class="pick" id="pickBox"><input type="file" id="file" accept="image/*" hidden><span id="pickTxt">눌러서 사진 고르기</span></label>
+      <p class="sub">무료인 Gemini 앱으로 아이의 실사 전신 모습을 만든 뒤 여기에 올려요.</p>
+      <ol class="how">
+        <li><b>Gemini 열기</b><span>gemini.google.com 이나 Gemini 앱을 열어요.</span></li>
+        <li><b>아이 사진 + 아래 문장 보내기</b><span>얼굴과 털 색이 잘 보이는 사진일수록 똑같이 나와요.</span>
+          <div class="prompt" id="promptTxt">이 사진 속 강아지와 똑같은 강아지의 실사 사진을 새로 만들어 줘. 얼굴, 눈, 코, 귀 모양, 털 색, 털 길이, 미용 스타일, 무늬를 똑같이 유지해 줘. 귀부터 발끝, 꼬리까지 몸 전체가 다 보이게, 네 발로 서서 정면을 보고 귀엽게 웃는 모습으로 가운데에 배치해 줘. 진짜 사진처럼 털이 선명하게. 배경은 단색 초록(#00FF00) 하나로만 채우고, 바닥, 그림자, 소품, 목줄, 글자는 넣지 마.</div>
+          <button type="button" class="copy" id="copyP">문장 복사하기</button></li>
+        <li><b>만들어진 이미지를 저장해서 아래에 올리기</b><span>초록 배경은 여기서 자동으로 지워져요.</span></li>
+      </ol>
+      <label class="pick" id="pickBox"><input type="file" id="file" accept="image/*" hidden><span id="pickTxt">눌러서 만든 이미지 고르기</span></label>
       <label for="dogName">이름</label>
       <input type="text" id="dogName" maxlength="12" placeholder="아이 이름">
       <label for="dogDates">함께한 시간 (선택)</label>
       <input type="text" id="dogDates" maxlength="30" placeholder="예: 2012.05 – 2026.10">
-      <p class="tip">얼굴과 털 색이 잘 보이는 밝은 사진일수록 똑같이 나와요. AI가 사진 속 아이 모습 그대로 몸 전체를 실사로 새로 그려요.</p>
       <button class="btn" id="toEdit" disabled>다음</button>
     </div>
     <div id="step2" hidden>
-      <h2 class="hd" id="s2t">강아지별로 데려오는 중</h2>
-      <p class="sub" id="s2s">사진 속 아이 모습 그대로 몸 전체를 실사로 그리고 있어요. 20~40초쯤 걸려요.</p>
+      <h2 class="hd" id="s2t">이렇게 올까요?</h2>
+      <p class="sub" id="s2s"></p>
       <div class="pvw"><canvas id="pv" width="400" height="460"></canvas><div id="status"></div></div>
       <div class="two">
-        <button class="btn ghost" id="again" disabled>다시 만들기</button>
-        <button class="btn" id="done" disabled>강아지별로 보내기</button>
+        <button class="btn ghost" id="again">다른 이미지 고르기</button>
+        <button class="btn" id="done">강아지별로 보내기</button>
       </div>
     </div>
   </div></div>
@@ -425,9 +437,10 @@ $('list').onclick=e=>{
   else{b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='삭제'}},3000)}
 };
 
-/* 등록: AI로 실사 전신 만들기 */
+/* 등록: Gemini 앱에서 만든 초록 배경 이미지 올리기 (무료) */
 const photo=document.createElement('canvas'),pctx=photo.getContext('2d',{willReadFrequently:true});
-let iw=0,cut=false,result=null;
+let iw=0,result=null,kind='';
+$('copyP').onclick=async()=>{const t=$('promptTxt').textContent;try{await navigator.clipboard.writeText(t);$('copyP').textContent='복사했어요!'}catch(e){const r=document.createRange();r.selectNodeContents($('promptTxt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copyP').textContent='선택됐어요. 길게 눌러 복사해 주세요'}setTimeout(()=>$('copyP').textContent='문장 복사하기',2500)};
 $('bAdd').onclick=()=>{$('step1').hidden=false;$('step2').hidden=true;open('ovAdd')};
 $('file').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
@@ -436,47 +449,50 @@ $('file').onchange=e=>{
     const M=1024,s=Math.min(1,M/Math.max(im.width,im.height));iw=Math.round(im.width*s);const ih=Math.round(im.height*s);
     photo.width=iw;photo.height=ih;pctx.clearRect(0,0,iw,ih);pctx.drawImage(im,0,0,iw,ih);
     $('pickTxt').innerHTML='';const p=document.createElement('img');p.src=url;$('pickTxt').appendChild(p);
-    const d=pctx.getImageData(0,0,iw,ih).data;let tr=0;for(let i=3;i<d.length;i+=16)if(d[i]<200)tr++;
-    cut=tr/(d.length/16)>0.05;checkNext();
+    const d=pctx.getImageData(0,0,iw,ih).data;let tr=0,gr=0,n=0;
+    for(let i=0;i<d.length;i+=16){n++;if(d[i+3]<200)tr++;else if(d[i+1]-Math.max(d[i],d[i+2])>70)gr++}
+    kind=tr/n>.05?'alpha':gr/n>.12?'green':'photo';checkNext();
+    if(!$('step2').hidden)$('toEdit').onclick();
   };
-  im.onerror=()=>toastMsg('이 사진은 열 수 없어요. 다른 사진(JPG/PNG)으로 해 주세요.');
+  im.onerror=()=>toastMsg('이 이미지는 열 수 없어요. JPG나 PNG로 저장해서 올려 주세요.');
   im.src=url;
 };
 const checkNext=()=>{$('toEdit').disabled=!(iw&&$('dogName').value.trim())};
 $('dogName').addEventListener('input',checkNext);
-function status(t,load){$('status').innerHTML=esc(t)+(load?'<div class="bar2"><div></div></div>':'')}
-$('toEdit').onclick=()=>{if(cut){saveDog(trimCanvas(photo));return}$('step1').hidden=true;$('step2').hidden=false;generate()};
-$('again').onclick=generate;
+function status(t){$('status').textContent=t}
+$('toEdit').onclick=()=>{
+  $('step1').hidden=true;$('step2').hidden=false;
+  const C=document.createElement('canvas');C.width=photo.width;C.height=photo.height;C.getContext('2d').drawImage(photo,0,0);
+  if(kind==='green')keyGreen(C);
+  if(kind!=='photo')keepLargest(C);
+  result=trimCanvas(C);
+  const p=$('pv').getContext('2d');p.clearRect(0,0,400,460);const s=Math.min(400/result.width,460/result.height);
+  p.drawImage(result,(400-result.width*s)/2,460-result.height*s,result.width*s,result.height*s);
+  if(kind==='photo'){$('s2t').textContent='배경이 초록이 아니에요';$('s2s').textContent='이대로 보내면 사진이 네모 그대로 들어가요. Gemini에서 초록 배경으로 만든 이미지를 올리면 아이만 깔끔하게 남아요.';status('')}
+  else{$('s2t').textContent='이렇게 올까요?';$('s2s').textContent='배경을 지웠어요. 마음에 들면 보내 주세요.';status('')}
+};
+$('again').onclick=()=>$('file').click();
 $('done').onclick=()=>{if(result)saveDog(result)};
-async function generate(){
-  result=null;$('done').disabled=true;$('again').disabled=true;
-  $('s2t').textContent='강아지별로 데려오는 중';$('s2s').textContent='사진 속 아이 모습 그대로 몸 전체를 실사로 그리고 있어요. 20~40초쯤 걸려요.';
-  const p=$('pv').getContext('2d');p.clearRect(0,0,400,460);status('그리는 중',1);
-  try{
-    const b64=photo.toDataURL('image/jpeg',.9).split(',')[1];
-    if(location.protocol==='file:')throw new Error('컴퓨터에 받은 파일을 바로 열면 AI가 동작하지 않아요. Cloudflare에 배포한 사이트 주소(.pages.dev)로 열어 주세요.');
-    if(/claude|anthropic/.test(location.hostname))throw new Error('여기 미리보기에서는 AI가 동작하지 않아요. Cloudflare 사이트 주소로 열어서 해 주세요.');
-    const r=await fetch('/api/dog',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:b64,mime:'image/jpeg'})});
-    const j=await r.json().catch(()=>({error:'AI 서버(/api/dog)를 찾지 못했어요. Cloudflare에 functions/api/dog.js가 올라갔는지 확인해 주세요.'}));
-    if(!r.ok||!j.image)throw new Error(j.error||'만들지 못했어요.');
-    const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=`data:${j.mime};base64,${j.image}`});
-    const C=document.createElement('canvas');C.width=im.width;C.height=im.height;const g=C.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
-    keyGreen(C);result=trimCanvas(C);
-    const s=Math.min(400/result.width,460/result.height);p.drawImage(result,(400-result.width*s)/2,460-result.height*s,result.width*s,result.height*s);
-    $('s2t').textContent=ja($('dogName').value.trim(),'이','')+' 왔어요';$('s2s').textContent='마음에 들면 보내 주세요. 다르게 보이면 다시 만들기를 눌러 주세요.';
-    status('');$('done').disabled=false;
-  }catch(e){
-    $('s2t').textContent='데려오지 못했어요';$('s2s').textContent='';
-    status(e instanceof TypeError?'AI 서버에 연결하지 못했어요. Cloudflare 사이트 주소에서 열었는지 확인해 주세요.':(e&&e.message)||'잠시 후 다시 해 주세요.');
-  }
-  $('again').disabled=false;
-}
 function keyGreen(C){
   const g=C.getContext('2d',{willReadFrequently:true}),D=g.getImageData(0,0,C.width,C.height),d=D.data;
   for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],m=Math.max(r,b),k=gg-m;
     if(k>70&&gg>90)d[i+3]=0;
     else if(k>18){d[i+3]=Math.round(255*(1-(k-18)/52));d[i+1]=m+Math.round(k*.25)}
     else if(k>4)d[i+1]=m+Math.round(k*.5)}
+  g.putImageData(D,0,0);
+}
+function keepLargest(C){ // 워터마크·잡티 지우기: 가장 큰 덩어리(아이)만 남김
+  const w=C.width,h=C.height,g=C.getContext('2d',{willReadFrequently:true}),D=g.getImageData(0,0,w,h),d=D.data;
+  const lab=new Int32Array(w*h),st=new Int32Array(w*h);let best=0,bestN=0,id=0;
+  for(let p=0;p<w*h;p++){if(lab[p]||d[p*4+3]<40)continue;id++;let top=0,n=0;st[top++]=p;lab[p]=id;
+    while(top){const q=st[--top];n++;const x=q%w,y=q/w|0;
+      if(x>0){const t=q-1;if(!lab[t]&&d[t*4+3]>=40){lab[t]=id;st[top++]=t}}
+      if(x<w-1){const t=q+1;if(!lab[t]&&d[t*4+3]>=40){lab[t]=id;st[top++]=t}}
+      if(y>0){const t=q-w;if(!lab[t]&&d[t*4+3]>=40){lab[t]=id;st[top++]=t}}
+      if(y<h-1){const t=q+w;if(!lab[t]&&d[t*4+3]>=40){lab[t]=id;st[top++]=t}}}
+    if(n>bestN){bestN=n;best=id}}
+  if(!best)return;
+  for(let p=0;p<w*h;p++){const l=lab[p];if(l&&l!==best)d[p*4+3]=0;else if(!l&&d[p*4+3]>0){const x=p%w,y=p/w|0;let near=false;for(const t of[p-1,p+1,p-w,p+w])if(t>=0&&t<w*h&&lab[t]===best)near=true;if(!near)d[p*4+3]=0}}
   g.putImageData(D,0,0);
 }
 function trimCanvas(src){
@@ -489,7 +505,7 @@ function saveDog(C){
   const dog={id:'d'+Date.now(),name:$('dogName').value.trim(),dates:$('dogDates').value.trim(),img:url,w:C.width,h:C.height,face:1};
   S.dogs.push(dog);
   if(!save()){S.dogs.pop();return}
-  $('ovAdd').hidden=true;$('dogName').value='';$('dogDates').value='';$('file').value='';$('pickTxt').textContent='눌러서 사진 고르기';iw=0;result=null;$('toEdit').disabled=true;
+  $('ovAdd').hidden=true;$('dogName').value='';$('dogDates').value='';$('file').value='';$('pickTxt').textContent='눌러서 만든 이미지 고르기';iw=0;result=null;$('toEdit').disabled=true;
   build();const a=actors[actors.length-1];a.x=W()/2;a.jy=-H()*.45;a.vy=60;a.hops=1;
   setTimeout(()=>{burst(a.cx,a.top,8,STAR);say(a,ja(dog.name,'이','')+' 도착했어!')},900);
 }
