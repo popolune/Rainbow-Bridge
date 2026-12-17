@@ -83,6 +83,7 @@ background:radial-gradient(circle,transparent 0 58%,rgba(186,140,255,.9) 58% 60.
     <div class="row">
       <div class="chip" title="받은 사랑"><svg viewBox="0 0 24 24"><path fill="#ff6b8a" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="hearts">0</span></div>
       <div class="chip" title="보낸 편지"><svg viewBox="0 0 24 24"><path fill="#ffc44d" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span id="lettersN">0</span></div>
+      <button class="chip" id="snd" aria-label="소리 켜기/끄기" style="padding:0 12px"><svg viewBox="0 0 24 24"><path fill="#7a6a9a" d="M4 9h4l5-4v14l-5-4H4z"/><path id="sndOn" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#7a6a9a" stroke-width="2" stroke-linecap="round"/><path id="sndOff" d="M16 9l5 6M21 9l-5 6" stroke="#c2365c" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="title"><b class="hd">강아지별</b><small>무지개다리 너머, 우리 아이들의 별</small></div>
     </div>
     <div id="tags"></div>
@@ -280,6 +281,28 @@ const jong=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-
 const ja=(w,a,b)=>w+(jong(w)?a:b);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const HEART='<svg viewBox="0 0 24 24"><path fill="#ff7a9a" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+/* 짖는 소리 (Web Audio로 직접 합성, 파일 없음) */
+let AC=null;S.sound=S.sound!==false;
+function setSnd(){$('sndOn').style.display=S.sound?'':'none';$('sndOff').style.display=S.sound?'none':''}
+function yip(t0,f0,len){
+  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),bp=AC.createBiquadFilter(),bp2=AC.createBiquadFilter(),m=AC.createGain();
+  o.type='sawtooth';o2.type='square';
+  o.frequency.setValueAtTime(f0*.75,t0);o.frequency.linearRampToValueAtTime(f0*1.15,t0+len*.25);o.frequency.exponentialRampToValueAtTime(f0*.55,t0+len);
+  o2.frequency.setValueAtTime(f0*1.5,t0);o2.frequency.exponentialRampToValueAtTime(f0*1.05,t0+len);
+  bp.type='bandpass';bp.frequency.value=f0*2.2;bp.Q.value=1.6;bp2.type='bandpass';bp2.frequency.value=f0*4.5;bp2.Q.value=2.5;
+  m.gain.value=.25;o2.connect(m);o.connect(bp);o.connect(bp2);m.connect(bp);bp.connect(g);bp2.connect(g);
+  const n=AC.createBufferSource(),buf=AC.createBuffer(1,AC.sampleRate*.08,AC.sampleRate),dd=buf.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(1-i/dd.length);
+  n.buffer=buf;const ng=AC.createGain();ng.gain.value=.35;n.connect(ng);ng.connect(bp);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.9,t0+.012);g.gain.exponentialRampToValueAtTime(.25,t0+len*.5);g.gain.exponentialRampToValueAtTime(.001,t0+len);
+  g.connect(AC.destination);o.start(t0);o2.start(t0);n.start(t0);o.stop(t0+len+.02);o2.stop(t0+len+.02);
+}
+function bark(d,times){
+  if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+    let h=0;for(const c of String(d?.id||'x'))h=(h*31+c.charCodeAt(0))%997;const f0=520+h%260;
+    const t=AC.currentTime+.02,n=times||(Math.random()<.5?1:2);for(let k=0;k<n;k++)yip(t+k*.2,f0*(1+(Math.random()-.5)*.06),.15+Math.random()*.04);
+  }catch(e){}
+}
 const STAR='<svg viewBox="0 0 24 24"><path fill="#ffd36b" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>';
 
 /* 하늘 */
@@ -351,7 +374,7 @@ function loop(now){
 }
 function burst(x,y,n,icon){for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt';p.innerHTML=icon;p.style.left=(x+rnd(-24,14))+'px';p.style.top=(y+rnd(-10,10))+'px';p.style.setProperty('--dx',rnd(-40,40)+'px');p.style.animationDelay=(i*.08)+'s';app.appendChild(p);setTimeout(()=>p.remove(),1700)}}
 function say(a,txt){document.querySelectorAll('.bub').forEach(b=>b.remove());const b=document.createElement('div');b.className='bub';b.textContent=txt;b.style.left=Math.min(Math.max(a.cx,90),W()-90)+'px';b.style.top=(a.top-8)+'px';app.appendChild(b);setTimeout(()=>b.remove(),2600)}
-function pet(a){a.hops=2;a.vy=-280;a.mode='idle';a.next=2.5;burst(a.cx,a.top+20,5,HEART);const L=LINES(a.d.name,a.d.caller);say(a,L[Math.floor(Math.random()*L.length)]);S.hearts++;$('hearts').textContent=S.hearts;save()}
+function pet(a){bark(a.d);a.hops=2;a.vy=-280;a.mode='idle';a.next=2.5;burst(a.cx,a.top+20,5,HEART);const L=LINES(a.d.name,a.d.caller);say(a,L[Math.floor(Math.random()*L.length)]);S.hearts++;$('hearts').textContent=S.hearts;save()}
 scene.addEventListener('click',e=>{if(!actors.length)return;const r=app.getBoundingClientRect();dropTreat(e.clientX-r.left)});
 let treatEl=null;
 function dropTreat(x){
@@ -361,7 +384,7 @@ function dropTreat(x){
   let best=actors[0];for(const a of actors)if(Math.abs(a.x-x)<Math.abs(best.x-x))best=a;
   setTimeout(()=>{best.tx=x},500);
 }
-function eatTreat(a){treatEl?.remove();treatEl=null;burst(a.cx,a.top+10,6,HEART);say(a,'냠냠, 맛있다!');S.hearts+=2;$('hearts').textContent=S.hearts;save()}
+function eatTreat(a){bark(a.d,2);treatEl?.remove();treatEl=null;burst(a.cx,a.top+10,6,HEART);say(a,'냠냠, 맛있다!');S.hearts+=2;$('hearts').textContent=S.hearts;save()}
 $('bTreat').onclick=()=>dropTreat(rnd(.2,.8)*W());
 let toastT;function toastMsg(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:absolute;left:50%;top:40%;translate:-50% 0;z-index:60;padding:10px 16px;border-radius:14px;background:rgba(30,20,60,.85);color:#fff;font-size:15px;text-align:center;max-width:80%';app.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
 
@@ -428,7 +451,7 @@ $('sendLetter').onclick=()=>{
   const a=actors.find(x=>x.d.id===d.id);const f=document.createElement('div');f.className='fly';f.innerHTML=$('bLetter').querySelector('svg').outerHTML;
   f.style.left=(W()/2-20)+'px';f.style.top=(H()*.72)+'px';f.style.setProperty('--fx',rnd(-80,80)+'px');app.appendChild(f);
   setTimeout(()=>{f.remove();addSkyStar();burst(W()/2,H()*.2,4,STAR)},2300);
-  if(a)setTimeout(()=>{a.hops=3;a.vy=-320;say(a,`${L.caller} 편지 받았다! 답장 쓸게`)},2500);
+  if(a)setTimeout(()=>{bark(a.d,2);a.hops=3;a.vy=-320;say(a,`${L.caller} 편지 받았다! 답장 쓸게`)},2500);
 };
 
 /* 목록 */
@@ -523,6 +546,8 @@ function exportDogs(){
   const a=document.createElement('a');a.href=url;a.download='dogs.json';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);toastMsg('dogs.json을 받았어요. GitHub 저장소에 올려 주세요.');
 }
+addEventListener('pointerdown',()=>{if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},true);
+$('snd').onclick=()=>{S.sound=!S.sound;setSnd();save();if(S.sound)bark(DOGS()[0],1)};setSnd();
 build();requestAnimationFrame(loop);
 fetch('dogs.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(arr=>{
   if(!Array.isArray(arr))return;
