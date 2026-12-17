@@ -331,7 +331,7 @@ const app=$('app'),scene=$('scene');
 const KEY='dogstar.v1';
 let S={dogs:[],hearts:0,letters:[],hidden:[],faces:{},callers:{}};let SH=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.dogs))S=Object.assign(S,s)}catch(e){}
-S.hidden=S.hidden||[];S.faces=S.faces||{};S.callers=S.callers||{};S.shown=S.shown||[];S.cache=S.cache||{};S.mine=S.mine||{};
+S.hidden=S.hidden||[];S.faces=S.faces||{};S.vcache=S.vcache||{};S.callers=S.callers||{};S.shown=S.shown||[];S.cache=S.cache||{};S.mine=S.mine||{};
 try{const m=location.hash.match(/^#admin=(.+)$/);if(m){S.admin=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname)}}catch(e){}
 const REG=id=>({id,...S.cache[id],img:'/api/dogs?img='+encodeURIComponent(id),reg:true});
 const DOGS=()=>[...SH.filter(d=>!S.hidden.includes(d.id)),...S.dogs,...S.shown.filter(id=>S.cache[id]).map(REG)];
@@ -361,8 +361,10 @@ function woof(t0,f0,len,vol){ // 성대(톱니파)+숨소리(잡음) → 입안 
   o.start(t0);am.start(t0);n.start(t0);o.stop(t0+len+.05);am.stop(t0+len+.05);n.stop(t0+len+.05);
 }
 const VKEY='dogstar.voice.';
-function voicesOf(id){try{const v=localStorage.getItem(VKEY+id);if(!v)return[];if(v.startsWith('data:'))return[v];const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return[]}}
-function setVoices(id,arr){try{if(arr.length)localStorage.setItem(VKEY+id,JSON.stringify(arr));else localStorage.removeItem(VKEY+id);return true}catch(e){return false}}
+function localVoices(id){try{const v=localStorage.getItem(VKEY+id);if(!v)return[];if(v.startsWith('data:'))return[v];const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function setLocalVoices(id,arr){try{if(arr.length)localStorage.setItem(VKEY+id,JSON.stringify(arr));else localStorage.removeItem(VKEY+id);return true}catch(e){return false}}
+const remoteVoices=id=>(S.vcache&&S.vcache[id]||[]).map(v=>'/api/dogs?voice='+encodeURIComponent(v));
+const voicesOf=id=>[...remoteVoices(id),...localVoices(id)];
 const voiceOf=id=>voicesOf(id).length;
 let lastVoice=null,lastIdx={};
 function playClip(url,delay){setTimeout(()=>{try{const au=new Audio(url);au.playbackRate=.96+Math.random()*.08;au.preservesPitch=false;au.play().catch(()=>{});lastVoice=au}catch(e){}},delay||0)}
@@ -644,7 +646,7 @@ $('list').onclick=async e=>{
   const up=e.target.closest('[data-up]');if(up){uploadLocal(up.dataset.up,up);return}
   const vb=e.target.closest('[data-voice]');if(vb){pickVoice(vb.dataset.voice);return}
   const t=e.target.closest('[data-take]');if(t){const id=t.dataset.take,d=allDogs.find(x=>x.id===id);
-    if(S.shown.includes(id))S.shown=S.shown.filter(x=>x!==id);else{S.shown.push(id);S.cache[id]={name:d.name,dates:d.dates,w:d.w,h:d.h};S.hidden=S.hidden.filter(x=>x!==id)}
+    if(S.shown.includes(id))S.shown=S.shown.filter(x=>x!==id);else{S.shown.push(id);S.cache[id]={name:d.name,dates:d.dates,w:d.w,h:d.h};S.hidden=S.hidden.filter(x=>x!==id);loadVoices([id])}
     save();build();renderList();return}
   const o=e.target.closest('[data-out]');if(o){const id=o.dataset.out;
     if(S.shown.includes(id)){S.shown=S.shown.filter(x=>x!==id);save();build();renderList();return}
@@ -672,7 +674,9 @@ async function uploadLocal(id,btn){
     if(S.callers[id])S.callers[j.id]=S.callers[id];if(S.faces[id])S.faces[j.id]=S.faces[id];if(S.fed?.[id])S.fed[j.id]=S.fed[id];
     S.letters.forEach(l=>{if(l.id===id)l.id=j.id});
     S.mine[j.id]=j.token;S.cache[j.id]={name:j.name,dates:j.dates,w:j.w,h:j.h};S.shown.push(j.id);S.dogs=S.dogs.filter(x=>x.id!==id);
-    save();allDogs=null;build();renderList();toastMsg(ja(d.name,'이를','를')+' 모든 아이들 목록에 올렸어요');
+    save();
+    const lv=localVoices(j.id);if(lv.length){S.vcache[j.id]=[];for(const u of [...lv]){try{const r2=await apiVoice('POST',{voiceFor:j.id,token:j.token,audio:u});S.vcache[j.id]=r2.voices;lv.shift()}catch(e){break}}setLocalVoices(j.id,lv);save()}
+    allDogs=null;build();renderList();toastMsg(ja(d.name,'이를','를')+' 모든 아이들 목록에 올렸어요');
   }catch(e){btn.disabled=false;btn.textContent='목록에 올리기';toastMsg('올리지 못했어요. '+(e.message||''))}
 }
 
@@ -680,18 +684,32 @@ async function uploadLocal(id,btn){
 const MAXV=12;
 const vIn=document.createElement('input');vIn.type='file';vIn.accept='audio/*,video/*';vIn.multiple=true;vIn.hidden=true;document.body.appendChild(vIn);let vFor=null;
 function pickVoice(id){if(voiceOf(id)){showVoice(id);return}vFor=id;vIn.value='';vIn.click()}
+const isReg=id=>S.shown.includes(id)&&!S.dogs.some(x=>x.id===id);
+const canShare=id=>isReg(id)&&!!(S.mine[id]||S.admin);
+async function apiVoice(method,body){const r=await fetch('/api/dogs',{method,headers:{'content-type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'서버 오류');return j}
 function showVoice(id){
   const d=DOGS().find(x=>x.id===id);let o=$('ovVoice');
-  if(!o){o=document.createElement('div');o.className='ov';o.id='ovVoice';o.innerHTML='<div class="sheet"><button class="x" aria-label="닫기">×</button><h2 class="hd" id="vT"></h2><p class="sub">누를 때마다 이 중에서 랜덤으로 짖어요. 이 기기에서만 들려요.</p><div id="vList" class="vlist"></div><button class="btn" id="vAdd">짖는 영상·녹음 더 추가하기</button><button class="btn ghost" id="vTest">랜덤으로 들어 보기</button></div>';app.appendChild(o);
+  if(!o){o=document.createElement('div');o.className='ov';o.id='ovVoice';o.innerHTML='<div class="sheet"><button class="x" aria-label="닫기">×</button><h2 class="hd" id="vT"></h2><p class="sub" id="vS"></p><div id="vList" class="vlist"></div><button class="btn ghost" id="vShare" hidden>내 휴대폰 목소리를 모두에게 공유하기</button><button class="btn" id="vAdd">짖는 영상·녹음 더 추가하기</button><button class="btn ghost" id="vTest">랜덤으로 들어 보기</button></div>';app.appendChild(o);
     o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x'))o.hidden=true});}
-  const vs=voicesOf(id);
-  $('vT').textContent=`${d?.name||''} 목소리 ${vs.length}개`;
-  $('vList').innerHTML=vs.map((_,k)=>`<div class="vrow"><button class="vp" data-p="${k}">▶ 소리 ${k+1}</button><button class="del" data-x="${k}" style="background:#ffe3ea;color:#c2365c">지우기</button></div>`).join('');
-  $('vList').onclick=e=>{const p=e.target.closest('[data-p]');if(p){playClip(vs[+p.dataset.p]);return}const x=e.target.closest('[data-x]');if(x){vs.splice(+x.dataset.x,1);setVoices(id,vs);showVoice(id);renderList()}};
-  $('vAdd').onclick=()=>{if(vs.length>=MAXV){toastMsg(`목소리는 ${MAXV}개까지 넣을 수 있어요`);return}vFor=id;vIn.value='';vIn.click()};
+  const rv=S.vcache?.[id]||[],lv=localVoices(id),share=canShare(id);
+  const items=[...rv.map(v=>({url:'/api/dogs?voice='+encodeURIComponent(v),rid:v})),...lv.map((u,k)=>({url:u,lk:k}))];
+  $('vT').textContent=`${d?.name||''} 목소리 ${items.length}개`;
+  $('vS').textContent=isReg(id)?(share?'여기 넣은 목소리는 이 아이를 꺼내 둔 모든 사람에게 들려요. 누를 때마다 랜덤으로 짖어요.':'모두가 듣는 목소리는 이 아이를 등록한 사람만 바꿀 수 있어요. 내가 넣는 목소리는 내 휴대폰에서만 들려요.'):'누를 때마다 이 중에서 랜덤으로 짖어요. 이 아이는 내 휴대폰에만 있어서 목소리도 여기서만 들려요.';
+  $('vList').innerHTML=items.map((it,k)=>`<div class="vrow"><button class="vp" data-p="${k}">▶ 소리 ${k+1}</button><small style="color:var(--soft);font-size:12px">${it.rid?'모두에게 들림':'내 휴대폰만'}</small>${it.rid&&!share?'':`<button class="del" data-x="${k}" style="background:#ffe3ea;color:#c2365c">지우기</button>`}</div>`).join('');
+  $('vShare').hidden=!(share&&lv.length);
+  $('vList').onclick=async e=>{const p=e.target.closest('[data-p]');if(p){playClip(items[+p.dataset.p].url);return}
+    const x=e.target.closest('[data-x]');if(!x)return;const it=items[+x.dataset.x];
+    if(it.rid){x.disabled=true;try{const j=await apiVoice('DELETE',{id,voice:it.rid,token:S.mine[id],admin:S.admin});S.vcache[id]=j.voices;save()}catch(err){toastMsg(err.message);x.disabled=false;return}}
+    else{const l=localVoices(id);l.splice(it.lk,1);setLocalVoices(id,l)}
+    showVoice(id);renderList()};
+  $('vShare').onclick=async()=>{const b=$('vShare');b.disabled=true;b.textContent='올리는 중…';let n=0;const l=localVoices(id);
+    try{for(const u of [...l]){const j=await apiVoice('POST',{voiceFor:id,token:S.mine[id],admin:S.admin,audio:u});S.vcache[id]=j.voices;l.shift();n++}}catch(err){toastMsg(err.message)}
+    setLocalVoices(id,l);save();b.disabled=false;b.textContent='내 휴대폰 목소리를 모두에게 공유하기';if(n)toastMsg(`목소리 ${n}개를 모두에게 공유했어요`);showVoice(id);renderList()};
+  $('vAdd').onclick=()=>{if(items.length>=MAXV){toastMsg(`목소리는 ${MAXV}개까지 넣을 수 있어요`);return}vFor=id;vIn.value='';vIn.click()};
   $('vTest').onclick=()=>bark(d,1);
   o.hidden=false;
 }
+async function loadVoices(ids){S.vcache=S.vcache||{};for(const id of ids){try{const r=await fetch('/api/dogs?voices='+encodeURIComponent(id),{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))S.vcache[id]=j}}catch(e){}}save()}
 function wavURL(pcm,rate){
   const n=pcm.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -721,15 +739,16 @@ async function cutBarks(buf){ // 짖는 소리 하나하나를 찾아 잘라내�
 vIn.onchange=async()=>{
   const files=[...vIn.files];if(!files.length||!vFor)return;const id=vFor;
   toastMsg('짖는 소리를 찾는 중이에요…');
-  let vs=voicesOf(id),added=0,fail=0;
+  const share=canShare(id);let clips=[],fail=0;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  for(const f of files){
-    try{const buf=await AC.decodeAudioData(await f.arrayBuffer());for(const u of await cutBarks(buf)){if(vs.length>=MAXV)break;vs.push(u);added++}}catch(e){fail++}
-  }
-  if(!setVoices(id,vs)){toastMsg('저장 공간이 부족해요. 목소리 몇 개를 지우고 다시 해 주세요.');return}
+  for(const f of files){try{const buf=await AC.decodeAudioData(await f.arrayBuffer());clips.push(...await cutBarks(buf))}catch(e){fail++}}
+  const room=MAXV-voiceOf(id);clips=clips.slice(0,Math.max(0,room));let added=0;
+  if(share){toastMsg('모두에게 들리도록 올리는 중이에요…');S.vcache=S.vcache||{};
+    for(const u of clips){try{const j=await apiVoice('POST',{voiceFor:id,token:S.mine[id],admin:S.admin,audio:u});S.vcache[id]=j.voices;added++}catch(err){toastMsg(err.message);break}}save()}
+  else{const l=localVoices(id);l.push(...clips);if(!setLocalVoices(id,l)){toastMsg('저장 공간이 부족해요. 목소리 몇 개를 지우고 다시 해 주세요.');return}added=clips.length}
   renderList();
-  if(added){const d=DOGS().find(x=>x.id===id);bark(d,1);toastMsg(`짖는 소리 ${added}개를 등록했어요${vs.length>=MAXV?' (최대 '+MAXV+'개)':''}`);showVoice(id)}
-  else toastMsg(fail?'이 파일에서 소리를 꺼내지 못했어요. 녹음 파일(m4a, mp3)이나 동영상으로 해 주세요.':'짖는 소리를 찾지 못했어요.');
+  if(added){const d=DOGS().find(x=>x.id===id);bark(d,1);toastMsg(`짖는 소리 ${added}개를 등록했어요`+(share?' (모두에게 들려요)':''));showVoice(id)}
+  else toastMsg(fail?'이 파일에서 소리를 꺼내지 못했어요. 녹음 파일(m4a, mp3)이나 동영상으로 해 주세요.':room<=0?`목소리는 ${MAXV}개까지 넣을 수 있어요`:'짖는 소리를 찾지 못했어요.');
 };
 
 /* 등록: Gemini 앱에서 만든 초록 배경 이미지 올리기 (무료) */
@@ -822,6 +841,7 @@ function exportDogs(){
   setTimeout(()=>URL.revokeObjectURL(url),4000);toastMsg('dogs.json을 받았어요. GitHub 저장소에 올려 주세요.');
 }
 addEventListener('pointerdown',()=>{if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},true);
+if(S.shown.length)loadVoices(S.shown.slice());
 $('snd').onclick=()=>{S.sound=!S.sound;setSnd();save();if(S.sound)bark(DOGS()[0],1)};setSnd();
 {const ol=$('bLetter').onclick;$('bLetter').onclick=()=>needPin(ol);const om=$('mail').onclick;$('mail').onclick=()=>needPin(om)}
 /* 홈 화면에 추가 */
