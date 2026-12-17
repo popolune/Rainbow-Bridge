@@ -93,9 +93,6 @@ background:radial-gradient(circle,transparent 0 58%,rgba(186,140,255,.9) 58% 60.
 .dog{position:absolute;left:0;top:0;will-change:transform;cursor:pointer;touch-action:manipulation}
 .dog .fig{position:relative;transform-origin:50% 100%;filter:drop-shadow(0 0 10px rgba(255,240,255,.45))}
 .dog img{display:block;width:100%;height:auto;pointer-events:none}
-.dog .bd{clip-path:inset(0 0 30% 0)}
-.dog .lg{position:absolute;left:0;top:0;width:100%}
-.dog .lg.l{clip-path:inset(68% 50% 0 0)}.dog .lg.r{clip-path:inset(68% 0 0 50%)}
 .dog .nm{position:absolute;left:50%;top:-30px;translate:-50% 0;padding:3px 12px;border-radius:14px;background:rgba(255,255,255,.9);color:#3b2f52;font:15px Jua,sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);z-index:2}
 .dog .sh{position:absolute;left:12%;right:12%;bottom:-6px;height:14px;border-radius:50%;background:radial-gradient(rgba(30,60,55,.38),transparent 70%)}
 .halo{position:absolute;left:50%;top:-14px;width:46%;height:12px;translate:-50% 0;border:3px solid #ffe7a0;border-radius:50%;box-shadow:0 0 10px #ffe7a0;opacity:.9}
@@ -313,10 +310,10 @@ function build(){
   all.forEach((d,i)=>{
     if(S.faces[d.id])d.face=S.faces[d.id];if(S.callers[d.id])d.caller=S.callers[d.id];
     const el=document.createElement('div');el.className='dog';
-    el.innerHTML=`<div class="sh"></div><span class="nm">${esc(d.name)}</span><div class="fig"><img class="bd" alt="${esc(d.name)}"><img class="lg l" alt=""><img class="lg r" alt=""></div>`;
-    el.querySelectorAll('img').forEach(i=>i.src=d.img);const img=el.querySelector('.fig'),legs=el.querySelectorAll('.lg');
+    el.innerHTML=`<div class="sh"></div><span class="nm">${esc(d.name)}</span><div class="fig"><img alt="${esc(d.name)}"></div>`;
+    el.querySelectorAll('img').forEach(i=>i.src=d.img);const img=el.querySelector('.fig');
     const lane=all.length===1?0.45:(i%3)/2*0.9+0.05;
-    const a={d,el,img,legs,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),tx:null,hops:0};
+    const a={d,el,img,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),tx:null,hops:0};
     el.addEventListener('click',e=>{e.stopPropagation();pet(a)});
     scene.appendChild(el);actors.push(a);
   });
@@ -333,11 +330,12 @@ function loop(now){
     let bob=0,tilt=0,sq=1;
     if(a.tx!=null){ // 간식으로 달려가기
       const dx=a.tx-a.x;a.dir=dx<0?-1:1;
-      if(Math.abs(dx)>6){a.x+=a.dir*150*dt;bob=Math.abs(Math.sin(a.t*14))*9;tilt=Math.sin(a.t*14)*4}
+      if(Math.abs(dx)>6){a.x+=a.dir*140*dt;const st=Math.sin(a.t*12);bob=Math.abs(st)*7;tilt=Math.sin(a.t*12+.6)*3;sq=1-(1-Math.abs(st))*.035}
       else{a.tx=null;a.hops=3;a.vy=-330;eatTreat(a)}
     }else if(a.mode==='walk'||a.mode==='run'){
-      const sp=a.mode==='run'?a.speed*2.6:a.speed;const f=a.mode==='run'?13:8;
-      a.x+=a.dir*sp*dt;bob=Math.abs(Math.sin(a.t*f))*(a.mode==='run'?10:5);tilt=Math.sin(a.t*f)*(a.mode==='run'?5:2.5);
+      const run=a.mode==='run',sp=run?a.speed*2.4:a.speed,f=run?11:7;
+      a.x+=a.dir*sp*dt;const st=Math.sin(a.t*f);
+      bob=Math.abs(st)*(run?7:3.5);tilt=Math.sin(a.t*f+.6)*(run?3:1.6);sq=1-(1-Math.abs(st))*(run?.035:.018);
     }else if(a.mode==='idle'){sq=1+Math.sin(a.t*2.4)*.018;tilt=Math.sin(a.t*1.3)*1.5}
     if(a.vy||a.jy<0){a.vy+=1100*dt;a.jy+=a.vy*dt;if(a.jy>=0){a.jy=0;if(a.hops>1){a.hops--;a.vy=-300}else{a.hops=0;a.vy=0}}}
     if(a.next<=0&&a.tx==null){const r=Math.random();a.mode=r<.38?'walk':r<.62?'run':r<.88?'idle':'hop';if(a.mode==='hop'){a.hops=2;a.vy=-320;a.mode='idle'}if(Math.random()<.3)a.dir*=-1;a.next=rnd(2,5)}
@@ -345,10 +343,8 @@ function loop(now){
     const gy=groundY(a.lane);
     a.el.style.width=w+'px';a.el.style.zIndex=10+Math.round(a.lane*10);
     a.el.style.transform=`translate(${a.x-w/2}px,${gy-h-bob+a.jy}px)`;
-    a.img.style.transform=`scaleX(${-a.dir*(a.d.face||1)}) rotate(${tilt}deg) scaleY(${sq})`;
+    a.img.style.transform=`scaleX(${-a.dir*(a.d.face||1)}) rotate(${tilt}deg) scale(${2-sq},${sq})`;
     a.el.firstChild.style.opacity=String(Math.max(.25,1+a.jy/160));
-    const amp=a.tx!=null||a.mode==='run'?h*.045:a.mode==='walk'?h*.028:0,ph=Math.sin(a.t*(a.tx!=null||a.mode==='run'?13:8)*2);
-    a.legs[0].style.transform=`translateY(${-Math.max(0,ph)*amp}px)`;a.legs[1].style.transform=`translateY(${-Math.max(0,-ph)*amp}px)`;
     a.cx=a.x;a.top=gy-h-bob+a.jy;
   }
   requestAnimationFrame(loop);
