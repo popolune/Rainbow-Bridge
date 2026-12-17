@@ -31,7 +31,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 #stars{position:absolute;inset:0 0 40% 0;pointer-events:none;z-index:2}
 .st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{opacity:.25;transform:scale(.6)}}
-.sun{position:absolute;left:7%;top:14%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0%,#fff1b0 55%,#ffe27a 100%);box-shadow:0 0 50px 24px rgba(255,240,170,.6),0 0 120px 60px rgba(255,250,220,.4)}
+.sun{position:absolute;left:7%;top:max(24%,calc(env(safe-area-inset-top) + 190px));width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0%,#fff1b0 55%,#ffe27a 100%);box-shadow:0 0 50px 24px rgba(255,240,170,.6),0 0 120px 60px rgba(255,250,220,.4)}
 .rainbow{position:absolute;left:-10%;width:120%;top:26%;aspect-ratio:1;border-radius:50%;opacity:.62;filter:blur(1.5px);
 background:radial-gradient(circle,transparent 0 58%,rgba(186,140,255,.9) 58% 60.5%,rgba(120,160,255,.9) 60.5% 63%,rgba(110,210,255,.9) 63% 65.5%,rgba(130,225,150,.95) 65.5% 68%,rgba(255,235,110,.95) 68% 70.5%,rgba(255,175,90,.95) 70.5% 73%,rgba(255,120,130,.95) 73% 75.5%,transparent 75.5%);
 -webkit-mask:linear-gradient(180deg,#000 30%,transparent 46%);mask:linear-gradient(180deg,#000 30%,transparent 46%)}
@@ -66,8 +66,8 @@ background:radial-gradient(circle,transparent 0 58%,rgba(186,140,255,.9) 58% 60.
 #app.eve{background:linear-gradient(180deg,#5a5fa8 0%,#c27aa8 28%,#ff9f7a 46%,#ffd39a 58%)}
 #app.night{background:linear-gradient(180deg,#0b1033 0%,#1c2260 35%,#3a3a7a 52%,#57508a 60%)}
 .sun{z-index:21;cursor:pointer;transition:all 2s}
-#app.eve .sun{top:30%;background:radial-gradient(circle,#fff3d6,#ffb36b 60%,#ff7f50);box-shadow:0 0 60px 30px rgba(255,150,90,.55)}
-#app.night .sun{left:auto;right:9%;top:12%;width:56px;height:56px;background:radial-gradient(circle at 35% 35%,#fffbe8,#f3e6b0 60%,#d9c98a);box-shadow:0 0 40px 12px rgba(255,245,200,.35)}
+#app.eve .sun{top:max(32%,calc(env(safe-area-inset-top) + 230px));background:radial-gradient(circle,#fff3d6,#ffb36b 60%,#ff7f50);box-shadow:0 0 60px 30px rgba(255,150,90,.55)}
+#app.night .sun{left:auto;right:9%;top:max(22%,calc(env(safe-area-inset-top) + 175px));width:56px;height:56px;background:radial-gradient(circle at 35% 35%,#fffbe8,#f3e6b0 60%,#d9c98a);box-shadow:0 0 40px 12px rgba(255,245,200,.35)}
 #app.eve .rainbow{opacity:.4}#app.night .rainbow{opacity:.1}
 #app.night .cloud{opacity:.25!important}#app.eve .cloud{background:#ffe1d6}
 #stars{opacity:0;transition:opacity 2s}#app.night #stars{opacity:1}#app.eve #stars{opacity:.45}
