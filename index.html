@@ -22,6 +22,7 @@ body{font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);display:f
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hd{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -367,13 +368,28 @@ const remoteVoices=id=>(S.vcache&&S.vcache[id]||[]).map(v=>'/api/dogs?voice='+en
 const voicesOf=id=>[...remoteVoices(id),...localVoices(id)];
 const voiceOf=id=>voicesOf(id).length;
 let lastVoice=null,lastIdx={};
-function playClip(url,delay){setTimeout(()=>{try{const au=new Audio(url);au.playbackRate=.96+Math.random()*.08;au.preservesPitch=false;au.play().catch(()=>{});lastVoice=au}catch(e){}},delay||0)}
+const VBUF={};let vErrShown=false;
+function ensureAC(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function getBuf(url){
+  if(VBUF[url])return VBUF[url];
+  const p=fetch(url).then(r=>{if(!r.ok)throw new Error('파일 '+r.status);return r.arrayBuffer()})
+    .then(ab=>new Promise((res,rej)=>ensureAC().decodeAudioData(ab,res,e=>rej(new Error('소리 해석 실패')))));
+  VBUF[url]=p;p.catch(()=>{delete VBUF[url]});return p;
+}
+function playClip(url,delay,d){
+  try{ensureAC()}catch(e){return}
+  const t0=AC.currentTime+(delay||0)/1000+.02;
+  getBuf(url).then(buf=>{const src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=.96+Math.random()*.08;const g=AC.createGain();g.gain.value=1;src.connect(g);g.connect(AC.destination);src.start(Math.max(t0,AC.currentTime));lastVoice=src})
+  .catch(err=>{ // 못 불러오면 기본 소리로라도 짖기
+    let h=0;for(const c of String(d?.id||'x'))h=(h*31+c.charCodeAt(0))%997;try{woof(Math.max(t0,AC.currentTime+.02),300+h%110,.22,.75)}catch(e){}
+    if(!vErrShown){vErrShown=true;toastMsg('목소리 파일을 불러오지 못해서 기본 소리로 짖었어요 ('+err.message+')')}});
+}
 function bark(d,times){
   if(!S.sound)return;
   const vs=d?voicesOf(d.id):[];
-  if(vs.length){try{lastVoice?.pause()}catch(e){}
+  if(vs.length){try{lastVoice?.stop?.()}catch(e){}
     const n=times||1;let prev=lastIdx[d.id],at=0;
-    for(let k=0;k<n;k++){let i=Math.random()*vs.length|0;if(vs.length>1)while(i===prev)i=Math.random()*vs.length|0;prev=i;playClip(vs[i],at);at+=650}
+    for(let k=0;k<n;k++){let i=Math.random()*vs.length|0;if(vs.length>1)while(i===prev)i=Math.random()*vs.length|0;prev=i;playClip(vs[i],at,d);at+=650}
     lastIdx[d.id]=prev;return}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
     let h=0;for(const c of String(d?.id||'x'))h=(h*31+c.charCodeAt(0))%997;const f0=300+h%110;
@@ -412,8 +428,8 @@ function build(){
     const el=document.createElement('div');el.className='dog';
     el.innerHTML=`<div class="sh"></div><span class="nm">${esc(d.name)}</span><span class="zz">Z<i>z</i><b>z</b></span><div class="fig"><img alt="${esc(d.name)}"></div>`;
     el.querySelector('img').src=d.img;const img=el.querySelector('.fig');
-    const lane=all.length===1?0.45:(i%3)/2*0.9+0.05;
-    const a={d,el,img,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:phase==='night'?'sleep':'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),goal:null,hops:0,petT:0};
+    const lane=all.length===1?0.45:Math.min(.95,Math.max(.05,(i+.5)/all.length+rnd(-.12,.12)));
+    const a={d,el,img,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:phase==='night'?'sleep':'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),goal:null,hops:0,petT:0,laneT:lane};
     // 쓰다듬기(문지르기) vs 톡 누르기
     let rub=null;
     el.addEventListener('pointerdown',e=>{e.stopPropagation();rub={x:e.clientX,y:e.clientY,len:0,on:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
@@ -451,11 +467,12 @@ function loop(now){
     if(a.vy||a.jy<0){a.vy+=1100*dt;a.jy+=a.vy*dt;if(a.jy>=0){a.jy=0;if(a.hops>1){a.hops--;a.vy=-300}else{a.hops=0;a.vy=0}}}
     if(a.next<=0&&!a.goal&&a.mode!=='pet'){
       if(phase==='night'){a.mode='sleep';a.next=rnd(5,9)}
-      else{const r=Math.random();a.mode=r<.38?'walk':r<.62?'run':r<.88?'idle':'hop';if(a.mode==='hop'){a.hops=2;a.vy=-320;a.mode='idle'}if(Math.random()<.3)a.dir*=-1;a.next=rnd(2,5)}
+      else{if(actors.length>1&&Math.random()<.45)a.laneT=rnd(.05,.95);const r=Math.random();a.mode=r<.38?'walk':r<.62?'run':r<.88?'idle':'hop';if(a.mode==='hop'){a.hops=2;a.vy=-320;a.mode='idle'}if(Math.random()<.3)a.dir*=-1;a.next=rnd(2,5)}
     }
+    if(a.laneT!=null&&a.mode!=='sleep'&&a.mode!=='pet'){if(a.goal)a.laneT=.5;const dl=a.laneT-a.lane,mv=(a.goal||a.mode==='run'?.35:a.mode==='walk'?.16:0)*dt;if(Math.abs(dl)>.005)a.lane+=Math.sign(dl)*Math.min(Math.abs(dl),mv)}
     const m=w*0.5;if(a.x<m){a.x=m;a.dir=1}if(a.x>W()-m){a.x=W()-m;a.dir=-1}
     const gy=groundY(a.lane);
-    a.el.style.width=w+'px';a.el.style.zIndex=10+Math.round(a.lane*10);
+    a.el.style.width=w+'px';a.el.style.zIndex=10+Math.round(a.lane*100);
     a.el.style.transform=`translate(${a.x-w/2}px,${gy-h-bob+a.jy}px)`;
     a.img.style.transform=`scaleX(${-a.dir*(a.d.face||1)}) rotate(${tilt}deg) scale(${2-sq},${sq})`;
     a.el.firstChild.style.opacity=String(Math.max(.25,1+a.jy/160));
@@ -484,14 +501,14 @@ S.fed=S.fed||{};
 const treats=[];
 function nextEater(){
   const free=actors.filter(a=>!a.goal&&!(ball&&ball.carrier===a));const pool=free.length?free:actors;
-  const min=Math.min(...pool.map(a=>S.fed[a.d.id]||0));const c=pool.filter(a=>(S.fed[a.d.id]||0)===min);
+  S.lastFed=S.lastFed||{};const when=a=>S.lastFed[a.d.id]||0;const min=Math.min(...pool.map(when));const c=pool.filter(a=>when(a)===min);
   return c[Math.random()*c.length|0];
 }
 function dropTreat(x){
   if(!actors.length){toastMsg('먼저 아이를 초대해 주세요');return}
   const t=document.createElement('div');t.className='treat';t.innerHTML=$('bTreat').querySelector('svg').outerHTML;t.style.left=(x-18)+'px';t.style.top='18%';app.appendChild(t);treats.push(t);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.top=(groundY(.5)-10)+'px'}));
-  const a=nextEater();S.fed[a.d.id]=(S.fed[a.d.id]||0)+1;save();
+  const a=nextEater();S.fed[a.d.id]=(S.fed[a.d.id]||0)+1;S.lastFed[a.d.id]=Date.now();save();
   setTimeout(()=>{wake(a);a.mode='idle';a.goal={x,kind:'treat',el:t}},500);
 }
 function eatTreat(a,t){bark(a.d,2);t?.remove();const i=treats.indexOf(t);if(i>=0)treats.splice(i,1);burst(a.cx,a.top+10,6,HEART);say(a,'냠냠, 맛있다!');S.hearts+=2;$('hearts').textContent=S.hearts;save()}
@@ -709,7 +726,8 @@ function showVoice(id){
   $('vTest').onclick=()=>bark(d,1);
   o.hidden=false;
 }
-async function loadVoices(ids){S.vcache=S.vcache||{};for(const id of ids){try{const r=await fetch('/api/dogs?voices='+encodeURIComponent(id),{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))S.vcache[id]=j}}catch(e){}}save()}
+async function loadVoices(ids){S.vcache=S.vcache||{};for(const id of ids){try{const r=await fetch('/api/dogs?voices='+encodeURIComponent(id),{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))S.vcache[id]=j}}catch(e){}}save();if(AC)preloadVoices()}
+function preloadVoices(){for(const d of DOGS())for(const u of voicesOf(d.id))getBuf(u).catch(()=>{})}
 function wavURL(pcm,rate){
   const n=pcm.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
   w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
@@ -840,7 +858,7 @@ function exportDogs(){
   const a=document.createElement('a');a.href=url;a.download='dogs.json';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);toastMsg('dogs.json을 받았어요. GitHub 저장소에 올려 주세요.');
 }
-addEventListener('pointerdown',()=>{if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},true);
+addEventListener('pointerdown',()=>{if(!S.sound)return;const first=!AC;try{ensureAC()}catch(e){}if(first)preloadVoices()},true);
 if(S.shown.length)loadVoices(S.shown.slice());
 $('snd').onclick=()=>{S.sound=!S.sound;setSnd();save();if(S.sound)bark(DOGS()[0],1)};setSnd();
 {const ol=$('bLetter').onclick;$('bLetter').onclick=()=>needPin(ol);const om=$('mail').onclick;$('mail').onclick=()=>needPin(om)}
