@@ -91,7 +91,12 @@ background:radial-gradient(circle,transparent 0 58%,rgba(186,140,255,.9) 58% 60.
 <style>
 #scene{position:absolute;inset:0;z-index:10}
 .dog{position:absolute;left:0;top:0;will-change:transform;cursor:pointer;touch-action:manipulation}
-.dog img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,240,255,.45)) saturate(1.04);transform-origin:50% 100%}
+.dog .fig{position:relative;transform-origin:50% 100%;filter:drop-shadow(0 0 10px rgba(255,240,255,.45))}
+.dog img{display:block;width:100%;height:auto;pointer-events:none}
+.dog .bd{clip-path:inset(0 0 30% 0)}
+.dog .lg{position:absolute;left:0;top:0;width:100%}
+.dog .lg.l{clip-path:inset(68% 50% 0 0)}.dog .lg.r{clip-path:inset(68% 0 0 50%)}
+.dog .nm{position:absolute;left:50%;top:-30px;translate:-50% 0;padding:3px 12px;border-radius:14px;background:rgba(255,255,255,.9);color:#3b2f52;font:15px Jua,sans-serif;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.15);z-index:2}
 .dog .sh{position:absolute;left:12%;right:12%;bottom:-6px;height:14px;border-radius:50%;background:radial-gradient(rgba(30,60,55,.38),transparent 70%)}
 .halo{position:absolute;left:50%;top:-14px;width:46%;height:12px;translate:-50% 0;border:3px solid #ffe7a0;border-radius:50%;box-shadow:0 0 10px #ffe7a0;opacity:.9}
 .bub{position:absolute;z-index:30;max-width:70%;padding:9px 14px;border-radius:16px;background:#fff;font-size:15px;box-shadow:0 6px 18px rgba(30,10,60,.25);translate:-50% -100%;animation:pop .25s ease-out;pointer-events:none;white-space:nowrap}
@@ -268,8 +273,10 @@ input[type=range]{width:100%;height:32px;accent-color:#ff8fb1}
 const $=i=>document.getElementById(i);
 const app=$('app'),scene=$('scene');
 const KEY='dogstar.v1';
-let S={dogs:[],hearts:0,letters:[]};
+let S={dogs:[],hearts:0,letters:[],hidden:[],faces:{},callers:{}};let SH=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.dogs))S=Object.assign(S,s)}catch(e){}
+S.hidden=S.hidden||[];S.faces=S.faces||{};S.callers=S.callers||{};
+const DOGS=()=>[...SH.filter(d=>!S.hidden.includes(d.id)),...S.dogs];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toastMsg('저장 공간이 부족해요. 사진이 너무 많을 수 있어요.');return false}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const jong=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
@@ -302,20 +309,22 @@ function W(){return app.clientWidth} function H(){return app.clientHeight}
 function groundY(lane){return H()*(0.66+lane*0.16)}
 function build(){
   scene.innerHTML='';actors=[];
-  S.dogs.forEach((d,i)=>{
+  const all=DOGS();
+  all.forEach((d,i)=>{
+    if(S.faces[d.id])d.face=S.faces[d.id];if(S.callers[d.id])d.caller=S.callers[d.id];
     const el=document.createElement('div');el.className='dog';
-    el.innerHTML=`<div class="sh"></div><img alt="${esc(d.name)}">`;
-    const img=el.querySelector('img');img.src=d.img;
-    const lane=S.dogs.length===1?0.45:(i%3)/2*0.9+0.05;
-    const a={d,el,img,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),tx:null,hops:0};
+    el.innerHTML=`<div class="sh"></div><span class="nm">${esc(d.name)}</span><div class="fig"><img class="bd" alt="${esc(d.name)}"><img class="lg l" alt=""><img class="lg r" alt=""></div>`;
+    el.querySelectorAll('img').forEach(i=>i.src=d.img);const img=el.querySelector('.fig'),legs=el.querySelectorAll('.lg');
+    const lane=all.length===1?0.45:(i%3)/2*0.9+0.05;
+    const a={d,el,img,legs,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),tx:null,hops:0};
     el.addEventListener('click',e=>{e.stopPropagation();pet(a)});
     scene.appendChild(el);actors.push(a);
   });
-  $('empty').hidden=S.dogs.length>0;
-  $('tags').innerHTML=S.dogs.map(d=>`<span class="tag" role="button" tabindex="0"><img src="${d.img}" alt="">${esc(d.name)}</span>`).join('');
+  $('empty').hidden=all.length>0;
+  $('tags').innerHTML=all.map(d=>`<span class="tag" role="button" tabindex="0"><img src="${d.img}" alt="">${esc(d.name)}</span>`).join('');
   $('hearts').textContent=S.hearts;$('lettersN').textContent=S.letters.length;
 }
-function size(a){const sc=0.78+a.lane*0.5;const base=Math.min(W()*0.36,170)*sc*(S.dogs.length>3?.82:1);const r=a.d.w/a.d.h;let w=base,h=w/r;if(h>base*1.25){h=base*1.25;w=h*r}return{w,h}}
+function size(a){const sc=0.78+a.lane*0.5;const base=Math.min(W()*0.36,170)*sc*(actors.length>3?.82:1);const r=a.d.w/a.d.h;let w=base,h=w/r;if(h>base*1.25){h=base*1.25;w=h*r}return{w,h}}
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -338,6 +347,8 @@ function loop(now){
     a.el.style.transform=`translate(${a.x-w/2}px,${gy-h-bob+a.jy}px)`;
     a.img.style.transform=`scaleX(${-a.dir*(a.d.face||1)}) rotate(${tilt}deg) scaleY(${sq})`;
     a.el.firstChild.style.opacity=String(Math.max(.25,1+a.jy/160));
+    const amp=a.tx!=null||a.mode==='run'?h*.045:a.mode==='walk'?h*.028:0,ph=Math.sin(a.t*(a.tx!=null||a.mode==='run'?13:8)*2);
+    a.legs[0].style.transform=`translateY(${-Math.max(0,ph)*amp}px)`;a.legs[1].style.transform=`translateY(${-Math.max(0,-ph)*amp}px)`;
     a.cx=a.x;a.top=gy-h-bob+a.jy;
   }
   requestAnimationFrame(loop);
@@ -373,7 +384,7 @@ function renderCallers(){
 }
 $('callers').onclick=e=>{const b=e.target.closest('button');if(!b)return;caller=b.dataset.c;renderCallers();if(!caller)$('callerTxt').focus()};
 $('callerTxt').addEventListener('input',()=>{caller=$('callerTxt').value.trim()});
-$('toDog').onchange=()=>{const d=S.dogs.find(x=>x.id===$('toDog').value);caller=d?.caller||caller||'엄마';renderCallers()};
+$('toDog').onchange=()=>{const d=DOGS().find(x=>x.id===$('toDog').value);caller=d?.caller||caller||'엄마';renderCallers()};
 
 /* 답장 만들기 */
 const pick=a=>a[Math.random()*a.length|0];
@@ -400,7 +411,7 @@ function makeReply(name,c,text){
 }
 let pendingReply=null;
 function showReply(l){
-  const d=S.dogs.find(x=>x.id===l.id);
+  const d=DOGS().find(x=>x.id===l.id);
   $('rImg').src=d?d.img:'';$('rFrom').textContent=`${l.to}의 답장`;$('rDate').textContent=l.rdate||l.date;
   $('rBody').textContent=l.reply;$('rSign').textContent=`– ${l.caller}의 ${l.to}`;
   ['ovLetter','ovList'].forEach(i=>$(i).hidden=true);open('ovReply');
@@ -408,12 +419,12 @@ function showReply(l){
 $('mail').onclick=()=>{$('mail').hidden=true;if(pendingReply){showReply(pendingReply);pendingReply=null}};
 function renderLetters(){$('letters').innerHTML=S.letters.map((l,i)=>[l,i]).reverse().slice(0,30).map(([l,i])=>`<div class="letter"><small>${l.caller?esc(ja(l.caller,'이','가'))+' ':''}${esc(l.to)}에게 · ${esc(l.date)}</small>${esc(l.text)}${l.reply?`<div class="rp"><b>${esc(l.to)}의 답장</b>${esc(l.reply.split('\n')[0])} <button class="del" data-r="${i}" style="height:32px">전체 보기</button></div>`:''}</div>`).join('')}
 $('letters').onclick=e=>{const b=e.target.closest('[data-r]');if(b)showReply(S.letters[+b.dataset.r])};
-$('bLetter').onclick=()=>{if(!S.dogs.length){toastMsg('먼저 아이를 초대해 주세요');return}$('toDog').innerHTML=S.dogs.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');const d=S.dogs[0];caller=d.caller||caller||'엄마';renderCallers();renderLetters();open('ovLetter')};
+$('bLetter').onclick=()=>{if(!DOGS().length){toastMsg('먼저 아이를 초대해 주세요');return}$('toDog').innerHTML=DOGS().map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');const d=DOGS()[0];caller=d.caller||caller||'엄마';renderCallers();renderLetters();open('ovLetter')};
 $('sendLetter').onclick=()=>{
   const txt=$('letterTxt').value.trim();if(!txt){$('letterTxt').focus();return}
   if(!caller){$('callerTxt').focus();toastMsg('호칭을 정해 주세요');return}
-  const d=S.dogs.find(x=>x.id===$('toDog').value)||S.dogs[0];const n=new Date();const date=`${n.getFullYear()}.${n.getMonth()+1}.${n.getDate()}`;
-  d.caller=caller;
+  const d=DOGS().find(x=>x.id===$('toDog').value)||DOGS()[0];const n=new Date();const date=`${n.getFullYear()}.${n.getMonth()+1}.${n.getDate()}`;
+  d.caller=caller;S.callers[d.id]=caller;
   const L={to:d.name,id:d.id,caller,text:txt,date,reply:makeReply(d.name,caller,txt),rdate:date};
   S.letters.push(L);save();
   setTimeout(()=>{pendingReply=L;$('mail').hidden=false},6500);
@@ -426,14 +437,15 @@ $('sendLetter').onclick=()=>{
 
 /* 목록 */
 function renderList(){
-  $('list').innerHTML=S.dogs.length?S.dogs.map(d=>`<div class="li"><img src="${d.img}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div><button class="del" data-flip="${esc(d.id)}">방향 바꾸기</button><button class="del" data-del="${esc(d.id)}" style="background:#ffe3ea;color:#c2365c">삭제</button></div>`).join(''):'<p class="sub">아직 초대한 아이가 없어요.</p>';
+  $('list').innerHTML=(DOGS().length?`<button class="btn ghost" id="exportBtn" style="margin:0 0 6px">공유 파일(dogs.json) 만들기</button><p class="tip" style="margin:0 0 8px">이 파일을 GitHub 저장소에 올리면, 링크를 받은 사람 모두에게 지금 아이들이 보여요.</p>`:'')+(DOGS().length?DOGS().map(d=>`<div class="li"><img src="${d.img}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div><button class="del" data-flip="${esc(d.id)}">방향 바꾸기</button><button class="del" data-del="${esc(d.id)}" style="background:#ffe3ea;color:#c2365c">삭제</button></div>`).join(''):'<p class="sub">아직 초대한 아이가 없어요.</p>');
 }
 $('bList').onclick=()=>{renderList();open('ovList')};
 $('tags').onclick=e=>{if(e.target.closest('.tag'))$('bList').onclick()};
 $('list').onclick=e=>{
-  const f=e.target.closest('[data-flip]');if(f){const d=S.dogs.find(x=>x.id===f.dataset.flip);d.face=-(d.face||1);save();return}
+  const f=e.target.closest('[data-flip]');if(f){const d=DOGS().find(x=>x.id===f.dataset.flip);d.face=-(d.face||1);S.faces[d.id]=d.face;save();return}
+  if(e.target.id==='exportBtn'){exportDogs();return}
   const b=e.target.closest('[data-del]');if(!b)return;
-  if(b.dataset.sure){S.dogs=S.dogs.filter(d=>d.id!==b.dataset.del);save();build();renderList()}
+  if(b.dataset.sure){const id=b.dataset.del;if(SH.some(d=>d.id===id))S.hidden.push(id);else S.dogs=S.dogs.filter(d=>d.id!==id);save();build();renderList()}
   else{b.dataset.sure=1;b.textContent='한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='삭제'}},3000)}
 };
 
@@ -509,7 +521,19 @@ function saveDog(C){
   build();const a=actors[actors.length-1];a.x=W()/2;a.jy=-H()*.45;a.vy=60;a.hops=1;
   setTimeout(()=>{burst(a.cx,a.top,8,STAR);say(a,ja(dog.name,'이','')+' 도착했어!')},900);
 }
+function exportDogs(){
+  const out=DOGS().map(({id,name,dates,img,w,h,face})=>({id,name,dates,img,w,h,face}));
+  const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='dogs.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);toastMsg('dogs.json을 받았어요. GitHub 저장소에 올려 주세요.');
+}
 build();requestAnimationFrame(loop);
+fetch('dogs.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(arr=>{
+  if(!Array.isArray(arr))return;
+  const mine=new Set(S.dogs.map(d=>d.id));
+  SH=arr.filter(d=>d&&typeof d.img==='string'&&d.img.startsWith('data:image/')&&!mine.has(d.id)).map(d=>({...d,name:String(d.name||''),dates:String(d.dates||''),shared:true}));
+  if(SH.length)build();
+}).catch(()=>{});
 addEventListener('resize',()=>{for(const a of actors)a.x=Math.min(a.x,W()-20)});
 }
 </script>
