@@ -238,6 +238,7 @@ input[type=range]{width:100%;height:32px;accent-color:#ff8fb1}
 .card b{font-size:16px}.card small{color:var(--soft);font-size:12px;min-height:16px}
 .card .take{width:100%;height:40px;border-radius:12px;background:var(--acc);color:#fff;font-size:14px}
 .card .take[aria-pressed=true]{background:#e8f6e2;color:#3c7a35}
+.del.up{background:#e8f6e2;color:#3c7a35}
 .card .rm{height:32px;font-size:12px;color:#c2365c}
 .callers button{height:40px;padding:0 14px;border-radius:20px;background:#efe7f8;font-size:15px}
 .callers button[aria-pressed=true]{background:var(--acc);color:#fff}
@@ -625,7 +626,7 @@ $('ltabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lview=b.d
 function renderList(){
   if(lview==='star'){
     const all=DOGS();
-    $('list').innerHTML=all.length?`<p class="sub">지금 내 강아지별에서 뛰노는 아이들이에요. <b>넣어두기</b>를 누르면 별에서만 빠지고, 모든 아이들 목록에는 남아요.</p>`+all.map(d=>`<div class="li"><img src="${esc(d.img)}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div><button class="del" data-voice="${esc(d.id)}">${voiceOf(d.id)?'목소리 '+voiceOf(d.id):'목소리'}</button><button class="del" data-flip="${esc(d.id)}">방향</button><button class="del" data-out="${esc(d.id)}" style="background:#ffe3ea;color:#c2365c">${d.reg||SH.some(x=>x.id===d.id)?'넣어두기':'삭제'}</button></div>`).join(''):'<p class="sub">별이 비어 있어요. <b>모든 아이들</b>에서 꺼내 두거나 새로 초대해 주세요.</p>';
+    $('list').innerHTML=all.length?`<p class="sub">지금 내 강아지별에서 뛰노는 아이들이에요. <b>넣어두기</b>를 누르면 별에서만 빠지고, 모든 아이들 목록에는 남아요.</p>`+all.map(d=>`<div class="li"><img src="${esc(d.img)}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div>${S.dogs.some(x=>x.id===d.id)?`<button class="del up" data-up="${esc(d.id)}">목록에 올리기</button>`:''}<button class="del" data-voice="${esc(d.id)}">${voiceOf(d.id)?'목소리 '+voiceOf(d.id):'목소리'}</button><button class="del" data-flip="${esc(d.id)}">방향</button><button class="del" data-out="${esc(d.id)}" style="background:#ffe3ea;color:#c2365c">${d.reg||SH.some(x=>x.id===d.id)?'넣어두기':'삭제'}</button></div>`).join(''):'<p class="sub">별이 비어 있어요. <b>모든 아이들</b>에서 꺼내 두거나 새로 초대해 주세요.</p>';
     return;
   }
   if(!allDogs){$('list').innerHTML='<p class="sub">목록을 불러오는 중이에요…</p>';
@@ -640,6 +641,7 @@ $('tags').onclick=e=>{if(e.target.closest('.tag'))$('bList').onclick()};
 $('list').addEventListener('input',e=>{if(e.target.id==='lq'){q=e.target.value.trim();const pos=e.target.selectionStart;renderList();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
 $('list').onclick=async e=>{
   const f=e.target.closest('[data-flip]');if(f){const d=DOGS().find(x=>x.id===f.dataset.flip);if(d){d.face=-(d.face||1);S.faces[d.id]=d.face;save();build()}return}
+  const up=e.target.closest('[data-up]');if(up){uploadLocal(up.dataset.up,up);return}
   const vb=e.target.closest('[data-voice]');if(vb){pickVoice(vb.dataset.voice);return}
   const t=e.target.closest('[data-take]');if(t){const id=t.dataset.take,d=allDogs.find(x=>x.id===id);
     if(S.shown.includes(id))S.shown=S.shown.filter(x=>x!==id);else{S.shown.push(id);S.cache[id]={name:d.name,dates:d.dates,w:d.w,h:d.h};S.hidden=S.hidden.filter(x=>x!==id)}
@@ -653,6 +655,26 @@ $('list').onclick=async e=>{
     m.disabled=true;try{const r=await fetch('/api/dogs',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({id,token:S.mine[id],admin:S.admin})});const j=await r.json();if(!r.ok)throw new Error(j.error);
       allDogs=allDogs.filter(d=>d.id!==id);S.shown=S.shown.filter(x=>x!==id);delete S.mine[id];delete S.cache[id];save();build();renderList()}catch(err){m.disabled=false;toastMsg(err.message||'지우지 못했어요.')}}
 };
+
+async function uploadLocal(id,btn){
+  const d=S.dogs.find(x=>x.id===id);if(!d)return;
+  btn.disabled=true;btn.textContent='올리는 중…';
+  try{
+    const im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=d.img});
+    const enc=(c,q)=>{let u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/png');return u};
+    const C=document.createElement('canvas');C.width=im.naturalWidth;C.height=im.naturalHeight;C.getContext('2d').drawImage(im,0,0);
+    let img=d.img;if(img.length>690000||!/^data:image\/(webp|png);/.test(img))img=enc(C,.75);
+    const T=document.createElement('canvas'),k=Math.min(1,120/Math.max(C.width,C.height));T.width=Math.round(C.width*k);T.height=Math.round(C.height*k);T.getContext('2d').drawImage(C,0,0,T.width,T.height);
+    const r=await fetch('/api/dogs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name:d.name,dates:d.dates||'',img,thumb:enc(T,.8),w:C.width,h:C.height})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'');
+    // 이 기기 데이터(목소리·호칭·방향·편지)를 새 id로 옮기기
+    try{const v=localStorage.getItem(VKEY+id);if(v){localStorage.setItem(VKEY+j.id,v);localStorage.removeItem(VKEY+id)}}catch(e){}
+    if(S.callers[id])S.callers[j.id]=S.callers[id];if(S.faces[id])S.faces[j.id]=S.faces[id];if(S.fed?.[id])S.fed[j.id]=S.fed[id];
+    S.letters.forEach(l=>{if(l.id===id)l.id=j.id});
+    S.mine[j.id]=j.token;S.cache[j.id]={name:j.name,dates:j.dates,w:j.w,h:j.h};S.shown.push(j.id);S.dogs=S.dogs.filter(x=>x.id!==id);
+    save();allDogs=null;build();renderList();toastMsg(ja(d.name,'이를','를')+' 모든 아이들 목록에 올렸어요');
+  }catch(e){btn.disabled=false;btn.textContent='목록에 올리기';toastMsg('올리지 못했어요. '+(e.message||''))}
+}
 
 /* 우리 아이 진짜 목소리: 여러 개 등록 → 랜덤으로 짖기 */
 const MAXV=12;
