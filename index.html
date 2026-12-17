@@ -195,6 +195,7 @@ textarea{min-height:140px;resize:vertical;line-height:1.6}
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .two .btn{margin-top:10px}
+.vlist{margin:6px 0}.vrow{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.vp{flex:1;height:44px;border-radius:12px;background:#f3eefb;text-align:left;padding:0 14px;font-size:15px}
 .chk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:15px;color:var(--ink)}.chk input{width:22px;height:22px;accent-color:#ff8fb1}.chk small{flex-basis:100%;color:var(--soft);font-size:12px;padding-left:30px}
 input[type=range]{width:100%;height:32px;accent-color:#ff8fb1}
 .pvw{margin-top:14px;padding:12px;border-radius:18px;background:linear-gradient(#bfe6ff,#e9f7ff 55%,#b8eb98 55%);text-align:center}
@@ -218,6 +219,16 @@ input[type=range]{width:100%;height:32px;accent-color:#ff8fb1}
 .letter small{display:block;margin-bottom:4px;color:var(--soft)}
 .letter .rp{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff4f7;border-left:4px solid var(--acc)}
 .letter .rp b{display:block;font-size:13px;color:#b5506f;margin-bottom:2px}
+.pinov{align-items:center;justify-content:center}
+.sheet.pin{max-width:360px;margin:0 auto;border-radius:24px;text-align:center;outline:none}
+.dots{display:flex;justify-content:center;gap:16px;margin:10px 0 18px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid #b9a6d6;transition:background .15s}
+.dots i.on{background:var(--acc);border-color:var(--acc)}
+.dots.bad{animation:shk .4s}@keyframes shk{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,64px);justify-content:center;gap:12px}
+.pad button{height:64px;border-radius:50%;background:#f3eefb;font:24px Jua,sans-serif;color:var(--ink)}
+.pad button:active{background:#e5dbf5}
+.forgot{margin-top:14px;min-height:44px;font-size:13px;color:var(--soft);text-decoration:underline}
 .callers{display:flex;flex-wrap:wrap;gap:6px}
 .seg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px;padding:4px;border-radius:14px;background:#efe7f8}
 .seg2 button{height:42px;border-radius:11px;font-size:15px}.seg2 button[aria-pressed=true]{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);font-weight:700}
@@ -332,23 +343,38 @@ const HEART='<svg viewBox="0 0 24 24"><path fill="#ff7a9a" d="M12 21s-7.5-4.6-9.
 /* 짖는 소리 (Web Audio로 직접 합성, 파일 없음) */
 let AC=null;S.sound=S.sound!==false;
 function setSnd(){$('sndOn').style.display=S.sound?'':'none';$('sndOff').style.display=S.sound?'none':''}
-function yip(t0,f0,len){
-  const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),bp=AC.createBiquadFilter(),bp2=AC.createBiquadFilter(),m=AC.createGain();
-  o.type='sawtooth';o2.type='square';
-  o.frequency.setValueAtTime(f0*.75,t0);o.frequency.linearRampToValueAtTime(f0*1.15,t0+len*.25);o.frequency.exponentialRampToValueAtTime(f0*.55,t0+len);
-  o2.frequency.setValueAtTime(f0*1.5,t0);o2.frequency.exponentialRampToValueAtTime(f0*1.05,t0+len);
-  bp.type='bandpass';bp.frequency.value=f0*2.2;bp.Q.value=1.6;bp2.type='bandpass';bp2.frequency.value=f0*4.5;bp2.Q.value=2.5;
-  m.gain.value=.25;o2.connect(m);o.connect(bp);o.connect(bp2);m.connect(bp);bp.connect(g);bp2.connect(g);
-  const n=AC.createBufferSource(),buf=AC.createBuffer(1,AC.sampleRate*.08,AC.sampleRate),dd=buf.getChannelData(0);for(let i=0;i<dd.length;i++)dd[i]=(Math.random()*2-1)*(1-i/dd.length);
-  n.buffer=buf;const ng=AC.createGain();ng.gain.value=.35;n.connect(ng);ng.connect(bp);
-  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.9,t0+.012);g.gain.exponentialRampToValueAtTime(.25,t0+len*.5);g.gain.exponentialRampToValueAtTime(.001,t0+len);
-  g.connect(AC.destination);o.start(t0);o2.start(t0);n.start(t0);o.stop(t0+len+.02);o2.stop(t0+len+.02);
+let NOISE=null;
+function noiseBuf(){if(NOISE)return NOISE;const n=AC.sampleRate*.6|0;NOISE=AC.createBuffer(1,n,AC.sampleRate);const d=NOISE.getChannelData(0);let p=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;p=.6*p+.4*w;d[i]=p}return NOISE}
+function woof(t0,f0,len,vol){ // 성대(톱니파)+숨소리(잡음) → 입안 울림(포먼트) → 거친 결
+  const out=AC.createGain(),env=AC.createGain(),src=AC.createGain();
+  const o=AC.createOscillator();o.type='sawtooth';
+  o.frequency.setValueAtTime(f0*1.25,t0);o.frequency.linearRampToValueAtTime(f0*1.6,t0+len*.18);o.frequency.exponentialRampToValueAtTime(f0*.7,t0+len);
+  const am=AC.createOscillator(),amg=AC.createGain();am.frequency.value=38+Math.random()*12;amg.gain.value=.35;am.connect(amg);
+  const og=AC.createGain();og.gain.value=.55;amg.connect(og.gain);o.connect(og);og.connect(src);
+  const n=AC.createBufferSource();n.buffer=noiseBuf();const ng=AC.createGain();ng.gain.setValueAtTime(.9,t0);ng.gain.exponentialRampToValueAtTime(.25,t0+len);n.connect(ng);ng.connect(src);
+  for(const [f,q,gv] of [[f0*2.4+380,3,1],[f0*4.6+700,5,.6],[2900,6,.3]]){const bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.setValueAtTime(f*.85,t0);bf.frequency.linearRampToValueAtTime(f,t0+len*.25);bf.frequency.linearRampToValueAtTime(f*.8,t0+len);bf.Q.value=q;const fg=AC.createGain();fg.gain.value=gv;src.connect(bf);bf.connect(fg);fg.connect(env)}
+  const ws=AC.createWaveShaper(),c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*2.2)}ws.curve=c;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;
+  env.gain.setValueAtTime(0,t0);env.gain.linearRampToValueAtTime(vol,t0+.012);env.gain.exponentialRampToValueAtTime(vol*.45,t0+len*.4);env.gain.exponentialRampToValueAtTime(.001,t0+len);
+  env.connect(ws);ws.connect(lp);lp.connect(out);out.gain.value=.9;out.connect(AC.destination);
+  o.start(t0);am.start(t0);n.start(t0);o.stop(t0+len+.05);am.stop(t0+len+.05);n.stop(t0+len+.05);
 }
+const VKEY='dogstar.voice.';
+function voicesOf(id){try{const v=localStorage.getItem(VKEY+id);if(!v)return[];if(v.startsWith('data:'))return[v];const a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return[]}}
+function setVoices(id,arr){try{if(arr.length)localStorage.setItem(VKEY+id,JSON.stringify(arr));else localStorage.removeItem(VKEY+id);return true}catch(e){return false}}
+const voiceOf=id=>voicesOf(id).length;
+let lastVoice=null,lastIdx={};
+function playClip(url,delay){setTimeout(()=>{try{const au=new Audio(url);au.playbackRate=.96+Math.random()*.08;au.preservesPitch=false;au.play().catch(()=>{});lastVoice=au}catch(e){}},delay||0)}
 function bark(d,times){
   if(!S.sound)return;
+  const vs=d?voicesOf(d.id):[];
+  if(vs.length){try{lastVoice?.pause()}catch(e){}
+    const n=times||1;let prev=lastIdx[d.id],at=0;
+    for(let k=0;k<n;k++){let i=Math.random()*vs.length|0;if(vs.length>1)while(i===prev)i=Math.random()*vs.length|0;prev=i;playClip(vs[i],at);at+=650}
+    lastIdx[d.id]=prev;return}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
-    let h=0;for(const c of String(d?.id||'x'))h=(h*31+c.charCodeAt(0))%997;const f0=520+h%260;
-    const t=AC.currentTime+.02,n=times||(Math.random()<.5?1:2);for(let k=0;k<n;k++)yip(t+k*.2,f0*(1+(Math.random()-.5)*.06),.15+Math.random()*.04);
+    let h=0;for(const c of String(d?.id||'x'))h=(h*31+c.charCodeAt(0))%997;const f0=300+h%110;
+    const t=AC.currentTime+.02,n=times||(Math.random()<.5?1:2);for(let k=0;k<n;k++)woof(t+k*.24,f0*(1+(Math.random()-.5)*.08),.2+Math.random()*.05,.75);
   }catch(e){}
 }
 const STAR='<svg viewBox="0 0 24 24"><path fill="#ffd36b" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>';
@@ -552,6 +578,32 @@ $('mail').onclick=()=>{$('mail').hidden=true;if(pendingReply){showReply(pendingR
 function renderLetters(){$('letters').innerHTML=S.letters.map((l,i)=>[l,i]).reverse().slice(0,30).map(([l,i])=>`<div class="letter"><small>${l.caller?esc(ja(l.caller,'이','가'))+' ':''}${esc(l.to)}에게 · ${esc(l.date)}</small>${esc(l.text)}${l.reply?`<div class="rp"><b>${esc(l.to)}의 답장</b>${esc(l.reply.split('\n')[0])} <button class="del" data-r="${i}" style="height:32px">전체 보기</button></div>`:''}</div>`).join('')}
 $('letters').onclick=e=>{const b=e.target.closest('[data-r]');if(b)showReply(S.letters[+b.dataset.r])};
 $('bLetter').onclick=()=>{if(!DOGS().length){toastMsg('먼저 아이를 초대해 주세요');return}$('toDog').innerHTML=DOGS().map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');const d=DOGS()[0];caller=d.caller||caller||'엄마';renderCallers();renderLetters();open('ovLetter')};
+/* 편지 비밀번호 (4자리) */
+let unlockedUntil=0;
+async function pinHash(pin,salt){const t=salt+':'+pin;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return 'x'+h}}
+function needPin(go){
+  if(S.pin&&Date.now()<unlockedUntil){go();return}
+  let o=$('ovPin');
+  if(!o){o=document.createElement('div');o.className='ov pinov';o.id='ovPin';
+    o.innerHTML='<div class="sheet pin" tabindex="-1"><button class="x" aria-label="닫기">×</button><h2 class="hd" id="pinT"></h2><p class="sub" id="pinS"></p><div class="dots" id="pinDots"><i></i><i></i><i></i><i></i></div><div class="pad" id="pinPad">'+[1,2,3,4,5,6,7,8,9,'',0,'←'].map(k=>k===''?'<span></span>':`<button type="button" data-k="${k}">${k}</button>`).join('')+'</div><button class="forgot" id="pinForgot">비밀번호를 잊었어요</button></div>';
+    app.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x'))o.hidden=true});}
+  let mode=S.pin?'check':'set1',first='',cur='';
+  const paint=()=>{$('pinDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i<cur.length))};
+  const title=()=>{$('pinT').textContent=mode==='check'?'편지함 비밀번호':mode==='set1'?'편지 비밀번호 만들기':'한 번 더 입력해 주세요';
+    $('pinS').textContent=mode==='check'?'4자리 숫자를 눌러 주세요.':mode==='set1'?'편지와 답장은 이 비밀번호를 아는 사람만 볼 수 있어요.':'방금 누른 4자리를 다시 눌러 주세요.';$('pinForgot').hidden=mode!=='check';paint()};
+  const shake=m=>{const d=$('pinDots');d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad');if(m)$('pinS').textContent=m;cur='';paint()};
+  const done=async()=>{
+    if(mode==='set1'){first=cur;cur='';mode='set2';title();return}
+    if(mode==='set2'){if(cur!==first){mode='set1';first='';shake('두 번 누른 숫자가 달라요. 처음부터 다시 만들어 주세요.');setTimeout(title,1400);return}
+      const salt=Math.random().toString(36).slice(2);S.pin={salt,hash:await pinHash(cur,salt)};save();unlockedUntil=Date.now()+5*60e3;o.hidden=true;toastMsg('비밀번호를 만들었어요');go();return}
+    if(await pinHash(cur,S.pin.salt)===S.pin.hash){unlockedUntil=Date.now()+5*60e3;o.hidden=true;go()}else shake('비밀번호가 맞지 않아요.');
+  };
+  $('pinPad').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k==='←')cur=cur.slice(0,-1);else if(cur.length<4)cur+=k;paint();if(cur.length===4)setTimeout(done,120)};
+  o.onkeydown=e=>{if(/^\d$/.test(e.key)&&cur.length<4){cur+=e.key;paint();if(cur.length===4)setTimeout(done,120)}else if(e.key==='Backspace'){cur=cur.slice(0,-1);paint()}};
+  $('pinForgot').onclick=()=>{const b=$('pinForgot');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='다시 만들면 지금까지의 편지와 답장이 모두 지워져요. 한 번 더 누르면 진행해요.';return}
+    delete b.dataset.sure;b.textContent='비밀번호를 잊었어요';S.letters=[];delete S.pin;pendingReply=null;$('mail').hidden=true;save();$('lettersN').textContent=0;mode='set1';cur='';first='';title()};
+  title();o.hidden=false;setTimeout(()=>{o.querySelector('.sheet').focus({preventScroll:true});app.scrollTop=0;app.scrollLeft=0},50);
+}
 $('sendLetter').onclick=()=>{
   const txt=$('letterTxt').value.trim();if(!txt){$('letterTxt').focus();return}
   if(!caller){$('callerTxt').focus();toastMsg('호칭을 정해 주세요');return}
@@ -573,7 +625,7 @@ $('ltabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;lview=b.d
 function renderList(){
   if(lview==='star'){
     const all=DOGS();
-    $('list').innerHTML=all.length?`<p class="sub">지금 내 강아지별에서 뛰노는 아이들이에요. <b>넣어두기</b>를 누르면 별에서만 빠지고, 모든 아이들 목록에는 남아요.</p>`+all.map(d=>`<div class="li"><img src="${esc(d.img)}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div><button class="del" data-flip="${esc(d.id)}">방향</button><button class="del" data-out="${esc(d.id)}" style="background:#ffe3ea;color:#c2365c">${d.reg||SH.some(x=>x.id===d.id)?'넣어두기':'삭제'}</button></div>`).join(''):'<p class="sub">별이 비어 있어요. <b>모든 아이들</b>에서 꺼내 두거나 새로 초대해 주세요.</p>';
+    $('list').innerHTML=all.length?`<p class="sub">지금 내 강아지별에서 뛰노는 아이들이에요. <b>넣어두기</b>를 누르면 별에서만 빠지고, 모든 아이들 목록에는 남아요.</p>`+all.map(d=>`<div class="li"><img src="${esc(d.img)}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div><button class="del" data-voice="${esc(d.id)}">${voiceOf(d.id)?'목소리 '+voiceOf(d.id):'목소리'}</button><button class="del" data-flip="${esc(d.id)}">방향</button><button class="del" data-out="${esc(d.id)}" style="background:#ffe3ea;color:#c2365c">${d.reg||SH.some(x=>x.id===d.id)?'넣어두기':'삭제'}</button></div>`).join(''):'<p class="sub">별이 비어 있어요. <b>모든 아이들</b>에서 꺼내 두거나 새로 초대해 주세요.</p>';
     return;
   }
   if(!allDogs){$('list').innerHTML='<p class="sub">목록을 불러오는 중이에요…</p>';
@@ -588,6 +640,7 @@ $('tags').onclick=e=>{if(e.target.closest('.tag'))$('bList').onclick()};
 $('list').addEventListener('input',e=>{if(e.target.id==='lq'){q=e.target.value.trim();const pos=e.target.selectionStart;renderList();const n=$('lq');n.focus();n.setSelectionRange(pos,pos)}});
 $('list').onclick=async e=>{
   const f=e.target.closest('[data-flip]');if(f){const d=DOGS().find(x=>x.id===f.dataset.flip);if(d){d.face=-(d.face||1);S.faces[d.id]=d.face;save();build()}return}
+  const vb=e.target.closest('[data-voice]');if(vb){pickVoice(vb.dataset.voice);return}
   const t=e.target.closest('[data-take]');if(t){const id=t.dataset.take,d=allDogs.find(x=>x.id===id);
     if(S.shown.includes(id))S.shown=S.shown.filter(x=>x!==id);else{S.shown.push(id);S.cache[id]={name:d.name,dates:d.dates,w:d.w,h:d.h};S.hidden=S.hidden.filter(x=>x!==id)}
     save();build();renderList();return}
@@ -599,6 +652,62 @@ $('list').onclick=async e=>{
     if(!m.dataset.sure){m.dataset.sure=1;m.textContent='한 번 더 누르면 모두에게서 삭제';setTimeout(()=>{if(m.isConnected){delete m.dataset.sure;m.textContent='목록에서 삭제'}},3000);return}
     m.disabled=true;try{const r=await fetch('/api/dogs',{method:'DELETE',headers:{'content-type':'application/json'},body:JSON.stringify({id,token:S.mine[id],admin:S.admin})});const j=await r.json();if(!r.ok)throw new Error(j.error);
       allDogs=allDogs.filter(d=>d.id!==id);S.shown=S.shown.filter(x=>x!==id);delete S.mine[id];delete S.cache[id];save();build();renderList()}catch(err){m.disabled=false;toastMsg(err.message||'지우지 못했어요.')}}
+};
+
+/* 우리 아이 진짜 목소리: 여러 개 등록 → 랜덤으로 짖기 */
+const MAXV=12;
+const vIn=document.createElement('input');vIn.type='file';vIn.accept='audio/*,video/*';vIn.multiple=true;vIn.hidden=true;document.body.appendChild(vIn);let vFor=null;
+function pickVoice(id){if(voiceOf(id)){showVoice(id);return}vFor=id;vIn.value='';vIn.click()}
+function showVoice(id){
+  const d=DOGS().find(x=>x.id===id);let o=$('ovVoice');
+  if(!o){o=document.createElement('div');o.className='ov';o.id='ovVoice';o.innerHTML='<div class="sheet"><button class="x" aria-label="닫기">×</button><h2 class="hd" id="vT"></h2><p class="sub">누를 때마다 이 중에서 랜덤으로 짖어요. 이 기기에서만 들려요.</p><div id="vList" class="vlist"></div><button class="btn" id="vAdd">짖는 영상·녹음 더 추가하기</button><button class="btn ghost" id="vTest">랜덤으로 들어 보기</button></div>';app.appendChild(o);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.x'))o.hidden=true});}
+  const vs=voicesOf(id);
+  $('vT').textContent=`${d?.name||''} 목소리 ${vs.length}개`;
+  $('vList').innerHTML=vs.map((_,k)=>`<div class="vrow"><button class="vp" data-p="${k}">▶ 소리 ${k+1}</button><button class="del" data-x="${k}" style="background:#ffe3ea;color:#c2365c">지우기</button></div>`).join('');
+  $('vList').onclick=e=>{const p=e.target.closest('[data-p]');if(p){playClip(vs[+p.dataset.p]);return}const x=e.target.closest('[data-x]');if(x){vs.splice(+x.dataset.x,1);setVoices(id,vs);showVoice(id);renderList()}};
+  $('vAdd').onclick=()=>{if(vs.length>=MAXV){toastMsg(`목소리는 ${MAXV}개까지 넣을 수 있어요`);return}vFor=id;vIn.value='';vIn.click()};
+  $('vTest').onclick=()=>bark(d,1);
+  o.hidden=false;
+}
+function wavURL(pcm,rate){
+  const n=pcm.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,pcm[i],true);
+  return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(new Blob([v],{type:'audio/wav'}))});
+}
+async function cutBarks(buf){ // 짖는 소리 하나하나를 찾아 잘라내기
+  const sr=buf.sampleRate,ch=buf.getChannelData(0),fr=Math.round(sr*.02),nf=Math.floor(ch.length/fr),rms=new Float32Array(nf);
+  for(let f=0;f<nf;f++){let s2=0;for(let i=f*fr;i<(f+1)*fr;i++)s2+=ch[i]*ch[i];rms[f]=Math.sqrt(s2/fr)}
+  const sorted=[...rms].sort((a,b)=>a-b),floor=sorted[Math.floor(nf*.2)]||0,peak=sorted[nf-1]||0;
+  const th=Math.max(peak*.18,floor*3.5,.004);
+  const segs=[];let st=-1,gap=0;
+  for(let f=0;f<nf;f++){if(rms[f]>=th){if(st<0)st=f;gap=0}else if(st>=0){if(++gap>6){segs.push([st,f-gap]);st=-1;gap=0}}}
+  if(st>=0)segs.push([st,nf-1]);
+  let good=segs.filter(([a,b])=>b-a>=3&&b-a<=75);
+  if(!good.length)good=segs.length?[[segs[0][0],Math.min(segs[0][0]+100,nf-1)]]:[[0,Math.min(100,nf-1)]];
+  good=good.map(([a,b])=>[a,b,Math.max(...rms.slice(a,b+1))]).sort((x,y)=>y[2]-x[2]).slice(0,8).sort((x,y)=>x[0]-y[0]);
+  const rate=16000,out=[];
+  for(const [a,b] of good){
+    const s0=Math.max(0,(a-2)*fr),s1=Math.min(ch.length,(b+5)*fr);let pk=0;for(let i=s0;i<s1;i++)pk=Math.max(pk,Math.abs(ch[i]));
+    const n=Math.round((s1-s0)*rate/sr),pcm=new Int16Array(n),fade=Math.min(n>>2,rate*.03|0);
+    for(let i=0;i<n;i++){let x=ch[s0+Math.floor(i*sr/rate)]/(pk||1)*.9;if(i<fade*.3)x*=i/(fade*.3);if(i>n-fade)x*=(n-i)/fade;pcm[i]=Math.max(-1,Math.min(1,x))*32767}
+    out.push(await wavURL(pcm,rate));
+  }
+  return out;
+}
+vIn.onchange=async()=>{
+  const files=[...vIn.files];if(!files.length||!vFor)return;const id=vFor;
+  toastMsg('짖는 소리를 찾는 중이에요…');
+  let vs=voicesOf(id),added=0,fail=0;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  for(const f of files){
+    try{const buf=await AC.decodeAudioData(await f.arrayBuffer());for(const u of await cutBarks(buf)){if(vs.length>=MAXV)break;vs.push(u);added++}}catch(e){fail++}
+  }
+  if(!setVoices(id,vs)){toastMsg('저장 공간이 부족해요. 목소리 몇 개를 지우고 다시 해 주세요.');return}
+  renderList();
+  if(added){const d=DOGS().find(x=>x.id===id);bark(d,1);toastMsg(`짖는 소리 ${added}개를 등록했어요${vs.length>=MAXV?' (최대 '+MAXV+'개)':''}`);showVoice(id)}
+  else toastMsg(fail?'이 파일에서 소리를 꺼내지 못했어요. 녹음 파일(m4a, mp3)이나 동영상으로 해 주세요.':'짖는 소리를 찾지 못했어요.');
 };
 
 /* 등록: Gemini 앱에서 만든 초록 배경 이미지 올리기 (무료) */
@@ -692,6 +801,7 @@ function exportDogs(){
 }
 addEventListener('pointerdown',()=>{if(!S.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},true);
 $('snd').onclick=()=>{S.sound=!S.sound;setSnd();save();if(S.sound)bark(DOGS()[0],1)};setSnd();
+{const ol=$('bLetter').onclick;$('bLetter').onclick=()=>needPin(ol);const om=$('mail').onclick;$('mail').onclick=()=>needPin(om)}
 /* 홈 화면에 추가 */
 let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;
