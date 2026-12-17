@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>강아지별</title>
+<meta name="claude:search" content="무지개다리를 건넌 반려견의 사진을 올리면 배경을 지워 실제 모습 그대로 무지개가 뜬 맑은 하늘 아래 꽃밭에서 다른 강아지들과 뛰어노는 모습을 보여주는 모바일 추모 페이지. 아이를 쓰다듬고 간식을 주고 편지를 보낼 수 있다. 펫로스 추모, 가상 펫룸, 다마고치 같은 육성 화면과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky1:#1d1640;--sky2:#4a3480;--sky3:#e9a2c4;--card:rgba(255,255,255,.92);--ink:#2b2142;--soft:#6e6189;--acc:#ff8fb1;--gold:#ffd36b;--line:rgba(43,33,66,.12)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#9fd8fb;overflow:hidden}
+body{font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;color:var(--ink);display:flex;justify-content:center}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hd{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;width:100%;max-width:480px;height:100dvh;overflow:hidden;background:linear-gradient(180deg,#5fb8f2 0%,#9fd8fb 30%,#d6f0ff 48%,#fff6e6 58%);user-select:none;-webkit-user-select:none}
+#stars{position:absolute;inset:0 0 40% 0;pointer-events:none;z-index:2}
+.st{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25;transform:scale(.6)}}
+.sun{position:absolute;left:7%;top:14%;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,#fffbe8 0%,#fff1b0 55%,#ffe27a 100%);box-shadow:0 0 50px 24px rgba(255,240,170,.6),0 0 120px 60px rgba(255,250,220,.4)}
+.rainbow{position:absolute;left:-10%;width:120%;top:26%;aspect-ratio:1;border-radius:50%;opacity:.62;filter:blur(1.5px);
+background:radial-gradient(circle,transparent 0 58%,rgba(186,140,255,.9) 58% 60.5%,rgba(120,160,255,.9) 60.5% 63%,rgba(110,210,255,.9) 63% 65.5%,rgba(130,225,150,.95) 65.5% 68%,rgba(255,235,110,.95) 68% 70.5%,rgba(255,175,90,.95) 70.5% 73%,rgba(255,120,130,.95) 73% 75.5%,transparent 75.5%);
+-webkit-mask:linear-gradient(180deg,#000 30%,transparent 46%);mask:linear-gradient(180deg,#000 30%,transparent 46%)}
+.hill{position:absolute;border-radius:50%}
+.h1{left:-30%;width:95%;top:53%;height:40%;background:linear-gradient(#c5ecb0,#a3dc8e)}
+.h2{right:-35%;width:105%;top:51%;height:40%;background:linear-gradient(#b9e7a3,#96d481)}
+.planet{position:absolute;left:-45%;width:190%;top:60%;height:120%;border-radius:50%;background:radial-gradient(ellipse at 50% 0%,#b8eb98 0%,#93d978 22%,#79c865 45%,#5fae55 75%);box-shadow:inset 0 14px 30px rgba(255,255,255,.45)}
+.flw{position:absolute;width:14px;height:14px;pointer-events:none;transform-origin:50% 100%;animation:sw 3.5s ease-in-out infinite}
+.flw svg{width:100%;height:100%;display:block}
+@keyframes sw{50%{transform:rotate(7deg)}}
+#far{position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;z-index:3}
+.fd{position:absolute;width:40px;height:28px;animation:run linear infinite}
+.fd svg{width:100%;height:100%;overflow:visible}
+.fd .b{animation:hp .36s ease-in-out infinite alternate}
+.fd .l1,.fd .l2{transform-box:fill-box;transform-origin:50% 0;animation:lg .18s ease-in-out infinite alternate}
+.fd .l2{animation-delay:-.18s}
+@keyframes hp{to{transform:translateY(-3px)}}
+@keyframes lg{from{transform:rotate(-28deg)}to{transform:rotate(28deg)}}
+@keyframes run{from{left:-12%}to{left:108%}}
+.fd.rev{animation-name:runr}.fd.rev svg{transform:scaleX(-1)}
+@keyframes runr{from{left:108%}to{left:-12%}}
+.bfly{position:absolute;width:16px;height:12px;z-index:4;pointer-events:none;animation:bf 14s ease-in-out infinite}
+.bfly i{position:absolute;top:0;width:8px;height:10px;border-radius:60% 40% 50% 50%;background:#ffb3d0;animation:fl2 .25s ease-in-out infinite alternate;transform-origin:100% 50%}
+.bfly i+i{left:8px;transform-origin:0 50%;background:#ffd0e2}
+@keyframes fl2{to{transform:scaleX(.25)}}
+@keyframes bf{25%{translate:60px -30px}50%{translate:120px 10px}75%{translate:50px 30px}}
+.cloud{position:absolute;height:30px;border-radius:30px;background:#fff;opacity:.92;animation:dr linear infinite;z-index:1}
+.cloud::before,.cloud::after{content:"";position:absolute;border-radius:50%;background:inherit}
+.cloud::before{left:18%;top:-18px;width:42%;height:38px}.cloud::after{left:48%;top:-10px;width:32%;height:28px}
+@keyframes dr{from{transform:translateX(-160px)}to{transform:translateX(640px)}}
+</style>
+<div id="app">
+  <div class="sun"></div>
+  <div class="rainbow"></div>
+  <div class="cloud" style="top:12%;width:120px;animation-duration:80s;animation-delay:-20s"></div>
+  <div class="cloud" style="top:27%;width:90px;animation-duration:110s;animation-delay:-70s"></div>
+  <div class="cloud" style="top:40%;width:70px;animation-duration:95s;animation-delay:-35s;opacity:.8"></div>
+  <div id="stars"></div>
+  <div class="hill h1"></div><div class="hill h2"></div>
+  <div id="far"></div>
+  <div class="planet" id="planet"></div>
+
+<style>
+#top{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;display:flex;flex-direction:column;gap:8px;z-index:20}
+.row{display:flex;gap:8px;align-items:center}
+.chip{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;background:var(--card);box-shadow:0 4px 14px rgba(20,10,50,.25);font-size:17px}
+.chip svg{width:20px;height:20px}
+.title{margin-left:auto;text-align:right;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.title b{display:block;font-size:30px;line-height:1.05}
+.title small{font-size:13px;opacity:.9}
+#tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 4px;border-radius:17px;background:rgba(30,80,120,.38);color:#fff;font-size:14px;backdrop-filter:blur(6px)}
+.tag img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#fff}
+</style>
+  <div id="top">
+    <div class="row">
+      <div class="chip" title="받은 사랑"><svg viewBox="0 0 24 24"><path fill="#ff6b8a" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg><span id="hearts">0</span></div>
+      <div class="chip" title="보낸 편지"><svg viewBox="0 0 24 24"><path fill="#ffc44d" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><span id="lettersN">0</span></div>
+      <div class="title"><b class="hd">강아지별</b><small>무지개다리 너머, 우리 아이들의 별</small></div>
+    </div>
+    <div id="tags"></div>
+  </div>
+
+<style>
+#scene{position:absolute;inset:0;z-index:10}
+.dog{position:absolute;left:0;top:0;will-change:transform;cursor:pointer;touch-action:manipulation}
+.dog img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 0 10px rgba(255,240,255,.45)) saturate(1.04);transform-origin:50% 100%}
+.dog .sh{position:absolute;left:12%;right:12%;bottom:-6px;height:14px;border-radius:50%;background:radial-gradient(rgba(30,60,55,.38),transparent 70%)}
+.halo{position:absolute;left:50%;top:-14px;width:46%;height:12px;translate:-50% 0;border:3px solid #ffe7a0;border-radius:50%;box-shadow:0 0 10px #ffe7a0;opacity:.9}
+.bub{position:absolute;z-index:30;max-width:70%;padding:9px 14px;border-radius:16px;background:#fff;font-size:15px;box-shadow:0 6px 18px rgba(30,10,60,.25);translate:-50% -100%;animation:pop .25s ease-out;pointer-events:none;white-space:nowrap}
+.bub::after{content:"";position:absolute;left:50%;bottom:-7px;translate:-50% 0;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.pt{position:absolute;z-index:31;pointer-events:none;animation:up 1.4s ease-out forwards}
+.pt svg{width:22px;height:22px}
+@keyframes up{to{transform:translate(var(--dx),-110px) scale(1.3);opacity:0}}
+.treat{position:absolute;z-index:12;width:36px;height:20px;pointer-events:none;transition:top .7s cubic-bezier(.4,1.6,.6,1)}
+.fly{position:absolute;z-index:32;width:40px;height:28px;pointer-events:none;animation:fl 2.4s ease-in forwards}
+@keyframes fl{60%{opacity:1}to{transform:translate(var(--fx),-520px) scale(.25) rotate(-20deg);opacity:0}}
+#empty{position:absolute;left:50%;top:60%;translate:-50% 0;z-index:11;width:82%;text-align:center;color:#2b4a43}
+#empty .orb{width:84px;height:84px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#ffe8f3 45%,rgba(255,200,230,0));animation:br 3s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.12)}}
+#empty p{margin:0 0 4px;font-size:17px}
+#empty small{color:#3e6159}
+</style>
+  <div id="scene"></div>
+  <div id="empty" hidden>
+    <div class="orb"></div>
+    <p class="hd">아직 이 별이 조용해요</p>
+    <small>아래 <b>아이 초대하기</b>를 눌러 사진을 올려 주세요</small>
+  </div>
+
+<style>
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:25;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px)}
+.bt{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:#24443d}
+.bt i{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--card);box-shadow:0 6px 16px rgba(20,50,45,.25)}
+.bt i svg{width:28px;height:28px}
+.bt.main i{background:var(--acc);box-shadow:0 6px 18px rgba(255,100,150,.45)}
+.bt:active i{transform:scale(.93)}
+</style>
+  <nav id="bar">
+    <button class="bt" id="bTreat"><i><svg viewBox="0 0 32 32"><path fill="#e7b37a" stroke="#a8743e" stroke-width="1.4" d="M8 11a3.5 3.5 0 1 1 3-4.5L21 16.5a3.5 3.5 0 1 1 4.5 3 3.5 3.5 0 1 1-4.5 3L11 12.5a3.5 3.5 0 1 1-3-1.5z"/></svg></i>간식 주기</button>
+    <button class="bt" id="bLetter"><i><svg viewBox="0 0 32 32"><rect x="4" y="8" width="24" height="17" rx="3" fill="#fff" stroke="#7a6a9a" stroke-width="1.6"/><path d="M5 10l11 8 11-8" fill="none" stroke="#7a6a9a" stroke-width="1.6"/><path fill="#ff6b8a" d="M16 21.5s-3-1.9-3.8-3.7c-.6-1.4.3-2.9 1.7-2.9.9 0 1.5.5 2.1 1.2.7-.7 1.3-1.2 2.1-1.2 1.4 0 2.3 1.5 1.7 2.9-.8 1.8-3.8 3.7-3.8 3.7z"/></svg></i>편지 쓰기</button>
+    <button class="bt" id="bList"><i><svg viewBox="0 0 32 32"><circle cx="11" cy="11" r="3" fill="#8a76b8"/><circle cx="21" cy="11" r="3" fill="#8a76b8"/><circle cx="7" cy="17" r="2.6" fill="#8a76b8"/><circle cx="25" cy="17" r="2.6" fill="#8a76b8"/><path fill="#8a76b8" d="M16 15c4 0 7 4.5 7 7.2 0 2.3-2.2 2.8-3.7 2.3-1.3-.4-2.1-.7-3.3-.7s-2 .3-3.3.7c-1.5.5-3.7 0-3.7-2.3 0-2.7 3-7.2 7-7.2z"/></svg></i>우리 아이들</button>
+    <button class="bt main" id="bAdd"><i><svg viewBox="0 0 32 32"><path d="M16 7v18M7 16h18" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></i>아이 초대하기</button>
+  </nav>
+
+<style>
+.ov{position:absolute;inset:0;z-index:50;display:flex;align-items:flex-end;background:rgba(18,10,40,.55);animation:fd .2s}
+.ov[hidden]{display:none}
+@keyframes fd{from{opacity:0}}
+.sheet{width:100%;max-height:92%;overflow:auto;background:#fffafc;border-radius:24px 24px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 18px);animation:sl .25s ease-out}
+@keyframes sl{from{transform:translateY(40px)}}
+.sheet h2{margin:0 0 4px;font-size:24px}
+.sheet .sub{margin:0 0 14px;color:var(--soft);font-size:14px}
+.x{float:right;width:44px;height:44px;margin:-8px -8px 0 0;border-radius:50%;font-size:24px;color:var(--soft)}
+label{display:block;margin:12px 0 6px;font-size:14px;color:var(--soft)}
+input[type=text],textarea,select{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:16px "Gowun Dodum",sans-serif;color:var(--ink)}
+textarea{min-height:140px;resize:vertical;line-height:1.6}
+.pick{display:grid;place-items:center;gap:6px;width:100%;min-height:150px;border:2px dashed #d9c9ec;border-radius:18px;background:#fbf5ff;color:var(--soft);text-align:center;padding:16px}
+.pick img{max-height:180px;max-width:100%;border-radius:12px}
+.btn{display:block;width:100%;height:54px;margin-top:16px;border-radius:16px;background:var(--acc);color:#fff;font-size:18px;font-family:Jua,sans-serif;box-shadow:0 6px 16px rgba(255,110,160,.35)}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:#efe7f8;color:var(--ink);box-shadow:none}
+.tip{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f3eefb;font-size:13px;color:#5b4f75}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}
+.seg button{height:44px;border-radius:12px;background:#efe7f8;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#cv{display:block;width:100%;border-radius:14px;touch-action:none;background:#eee}
+#status{min-height:22px;margin:8px 0 0;font-size:14px;color:var(--soft);text-align:center}
+.bar2{height:6px;border-radius:3px;background:#eee;overflow:hidden;margin-top:6px}
+.bar2 div{height:100%;width:30%;background:var(--acc);border-radius:3px;animation:ld 1.2s ease-in-out infinite}
+@keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.two .btn{margin-top:10px}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.li img{width:56px;height:56px;object-fit:contain;border-radius:14px;background:#f3eefb}
+.li div{flex:1}
+.li b{display:block;font-size:17px}
+.li small{color:var(--soft)}
+.del{height:40px;padding:0 12px;border-radius:12px;background:#f6eef2;font-size:13px;color:#9a4a64}
+.letter{padding:12px 14px;margin:10px 0;border-radius:14px;background:#fff;border:1px solid var(--line);white-space:pre-wrap;font-size:15px}
+.letter small{display:block;margin-bottom:4px;color:var(--soft)}
+</style>
+  <!-- 등록 -->
+  <div class="ov" id="ovAdd" hidden><div class="sheet">
+    <button class="x" data-close aria-label="닫기">×</button>
+    <div id="step1">
+      <h2 class="hd">강아지별로 초대하기</h2>
+      <p class="sub">아이 사진 한 장이면 돼요. 몸 전체가 나온 사진일수록 자연스러워요.</p>
+      <label class="pick" id="pickBox"><input type="file" id="file" accept="image/*" hidden><span id="pickTxt">눌러서 사진 고르기</span></label>
+      <label for="dogName">이름</label>
+      <input type="text" id="dogName" maxlength="12" placeholder="아이 이름">
+      <label for="dogDates">함께한 시간 (선택)</label>
+      <input type="text" id="dogDates" maxlength="30" placeholder="예: 2012.05 – 2026.10">
+      <p class="tip">갤러리의 ‘배경 제거 / 피사체 분리’ 기능으로 미리 누끼 딴 PNG를 올리면 바로 가장 자연스럽게 나와요. 일반 사진도 다음 단계에서 배경을 지울 수 있어요.</p>
+      <button class="btn" id="toEdit" disabled>다음</button>
+    </div>
+    <div id="step2" hidden>
+      <h2 class="hd">배경 지우기</h2>
+      <p class="sub" id="edHelp">아이가 들어가게 네모를 그려 주세요.</p>
+      <div class="seg" id="tools">
+        <button data-t="box" aria-pressed="true">네모 그리기</button>
+        <button data-t="fg" aria-pressed="false">살리기 붓</button>
+        <button data-t="bg" aria-pressed="false">지우기 붓</button>
+      </div>
+      <canvas id="cv"></canvas>
+      <div id="status"></div>
+      <div class="two">
+        <button class="btn ghost" id="doCut">배경 지우기</button>
+        <button class="btn" id="done" disabled>강아지별로 보내기</button>
+      </div>
+      <button class="btn ghost" id="soft" style="height:44px;font-size:15px">자동이 잘 안 되면: 부드러운 원형으로 쓰기</button>
+    </div>
+  </div></div>
+
+  <!-- 편지 -->
+  <div class="ov" id="ovLetter" hidden><div class="sheet">
+    <button class="x" data-close aria-label="닫기">×</button>
+    <h2 class="hd">별로 보내는 편지</h2>
+    <p class="sub">쓴 편지는 별이 되어 이 하늘에 남아요.</p>
+    <label for="toDog">받는 아이</label>
+    <select id="toDog"></select>
+    <label for="letterTxt">하고 싶은 말</label>
+    <textarea id="letterTxt" maxlength="1000" placeholder="잘 지내고 있지?"></textarea>
+    <button class="btn" id="sendLetter">별로 보내기</button>
+    <div id="letters"></div>
+  </div></div>
+
+  <!-- 목록 -->
+  <div class="ov" id="ovList" hidden><div class="sheet">
+    <button class="x" data-close aria-label="닫기">×</button>
+    <h2 class="hd">우리 아이들</h2>
+    <p class="sub">이 기기에만 저장돼요.</p>
+    <div id="list"></div>
+  </div></div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const app=$('app'),scene=$('scene');
+const KEY='dogstar.v1';
+let S={dogs:[],hearts:0,letters:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.dogs))S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toastMsg('저장 공간이 부족해요. 사진이 너무 많을 수 있어요.');return false}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jong=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
+const ja=(w,a,b)=>w+(jong(w)?a:b);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const HEART='<svg viewBox="0 0 24 24"><path fill="#ff7a9a" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3 1.7-1.8 3.2-3 5.3-3 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+const STAR='<svg viewBox="0 0 24 24"><path fill="#ffd36b" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>';
+
+/* 하늘 */
+const stars=$('stars');
+/* 꽃밭 */
+const FC=[['#ff9ec4','#ffe27a'],['#fff','#ffcc4d'],['#ffd34d','#ff9a3c'],['#c9a7ff','#fff3a0'],['#ff8a9a','#fff']];
+const flower=(p,c,s)=>`<svg viewBox="0 0 20 30"><path d="M10 14v16" stroke="#4f9a45" stroke-width="1.6"/><path d="M10 24c-3-1-5-3-5-5 3 0 5 2 5 5z" fill="#5fae55"/>${[0,72,144,216,288].map(r=>`<ellipse cx="10" cy="6" rx="${s}" ry="5.2" fill="${p}" transform="rotate(${r} 10 11)"/>`).join('')}<circle cx="10" cy="11" r="2.8" fill="${c}"/></svg>`;
+const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5';
+fl.innerHTML=Array.from({length:46},()=>{const y=rnd(0,1),top=60+y*34,sz=8+y*20,c=FC[Math.random()*FC.length|0];return `<i class="flw" style="left:${rnd(-2,98)}%;top:${top}%;width:${sz}px;height:${sz*1.5}px;animation-delay:${rnd(-3,0)}s">${flower(c[0],c[1],rnd(3.2,4))}</i>`}).join('')
+ +Array.from({length:60},()=>{const y=rnd(0,1);return `<i style="position:absolute;left:${rnd(0,100)}%;top:${53+y*8}%;width:4px;height:4px;border-radius:50%;background:${['#fff','#ffb6d0','#ffe27a'][Math.random()*3|0]}"></i>`}).join('');
+app.insertBefore(fl,$('scene'));
+/* 멀리서 뛰노는 다른 아이들 */
+const FDC=[['#f4e3c8','#c9a27a'],['#fff','#e6d6c8'],['#3a3230','#5b4b45'],['#d79a5c','#a86a35'],['#e9e0d6','#8a7a6e']];
+const farDog=(b,e)=>`<svg viewBox="0 0 40 28"><g class="b"><ellipse cx="9" cy="2" rx="5" ry="1.6" fill="none" stroke="#ffe08a" stroke-width="1.2"/><path d="M5 12c-3-2-4-5-2-6" stroke="${b}" stroke-width="3" stroke-linecap="round" fill="none"/><ellipse cx="18" cy="14" rx="11" ry="6" fill="${b}"/><circle cx="30" cy="9" r="5.5" fill="${b}"/><ellipse cx="34.5" cy="10.5" rx="3" ry="2.2" fill="${b}"/><circle cx="36.8" cy="9.8" r="1" fill="#2a2222"/><circle cx="31" cy="8" r=".9" fill="#2a2222"/><path d="M27 5c-2 1-3 5-1 7" fill="${e}"/></g><rect class="l1" x="10" y="18" width="2.6" height="8" rx="1.3" fill="${b}"/><rect class="l2" x="13.5" y="18" width="2.6" height="8" rx="1.3" fill="${e}"/><rect class="l2" x="22" y="18" width="2.6" height="8" rx="1.3" fill="${b}"/><rect class="l1" x="25.5" y="18" width="2.6" height="8" rx="1.3" fill="${e}"/></svg>`;
+$('far').innerHTML=[[53.5,30,22,-3],[55,34,30,-17,1],[57.5,40,18,-9],[54,26,36,-25,1],[59,44,26,-6,1]].map(([t,w,d,dl,r],i)=>{const c=FDC[i];return `<div class="fd${r?' rev':''}" style="top:${t}%;width:${w}px;height:${w*.7}px;animation-duration:${d}s;animation-delay:${dl}s">${farDog(c[0],c[1])}</div>`}).join('')
+ +[[20,46],[62,40],[40,58]].map(([l,t],i)=>`<div class="bfly" style="left:${l}%;top:${t}%;animation-delay:${-i*4}s"><i></i><i></i></div>`).join('');
+function addSkyStar(){const e=document.createElement('i');e.className='st';const s=rnd(3,5);e.style.cssText=`left:${rnd(5,95)}%;top:${rnd(5,85)}%;width:${s}px;height:${s}px;background:#ffe9a8;box-shadow:0 0 10px #ffd36b`;stars.appendChild(e)}
+for(let i=0;i<Math.min(S.letters.length,40);i++)addSkyStar();
+
+/* 아이들 */
+let actors=[];
+const LINES=n=>[`${ja(n,'이는','는')} 여기서 잘 지내`,'오늘도 신나게 뛰었어!','보고 싶었어','여긴 하나도 안 아파','간식 냄새 난다!','기억해 줘서 고마워','나 여기 있어!','같이 산책하던 길 생각나'];
+function W(){return app.clientWidth} function H(){return app.clientHeight}
+function groundY(lane){return H()*(0.66+lane*0.16)}
+function build(){
+  scene.innerHTML='';actors=[];
+  S.dogs.forEach((d,i)=>{
+    const el=document.createElement('div');el.className='dog';
+    el.innerHTML=`<div class="sh"></div><img alt="${esc(d.name)}">`;
+    const img=el.querySelector('img');img.src=d.img;
+    const lane=S.dogs.length===1?0.45:(i%3)/2*0.9+0.05;
+    const a={d,el,img,lane,x:rnd(.15,.85)*W(),dir:Math.random()<.5?-1:1,mode:'walk',t:rnd(0,9),next:rnd(2,5),vy:0,jy:0,speed:rnd(38,60),tx:null,hops:0};
+    el.addEventListener('click',e=>{e.stopPropagation();pet(a)});
+    scene.appendChild(el);actors.push(a);
+  });
+  $('empty').hidden=S.dogs.length>0;
+  $('tags').innerHTML=S.dogs.map(d=>`<span class="tag"><img src="${d.img}" alt="">${esc(d.name)}</span>`).join('');
+  $('hearts').textContent=S.hearts;$('lettersN').textContent=S.letters.length;
+}
+function size(a){const sc=0.78+a.lane*0.5;const base=Math.min(W()*0.36,170)*sc*(S.dogs.length>3?.82:1);const r=a.d.w/a.d.h;let w=base,h=w/r;if(h>base*1.25){h=base*1.25;w=h*r}return{w,h}}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const a of actors){
+    const {w,h}=size(a);a.t+=dt;a.next-=dt;
+    let bob=0,tilt=0,sq=1;
+    if(a.tx!=null){ // 간식으로 달려가기
+      const dx=a.tx-a.x;a.dir=dx<0?-1:1;
+      if(Math.abs(dx)>6){a.x+=a.dir*150*dt;bob=Math.abs(Math.sin(a.t*14))*9;tilt=Math.sin(a.t*14)*4}
+      else{a.tx=null;a.hops=3;a.vy=-330;eatTreat(a)}
+    }else if(a.mode==='walk'||a.mode==='run'){
+      const sp=a.mode==='run'?a.speed*2.6:a.speed;const f=a.mode==='run'?13:8;
+      a.x+=a.dir*sp*dt;bob=Math.abs(Math.sin(a.t*f))*(a.mode==='run'?10:5);tilt=Math.sin(a.t*f)*(a.mode==='run'?5:2.5);
+    }else if(a.mode==='idle'){sq=1+Math.sin(a.t*2.4)*.018;tilt=Math.sin(a.t*1.3)*1.5}
+    if(a.vy||a.jy<0){a.vy+=1100*dt;a.jy+=a.vy*dt;if(a.jy>=0){a.jy=0;if(a.hops>1){a.hops--;a.vy=-300}else{a.hops=0;a.vy=0}}}
+    if(a.next<=0&&a.tx==null){const r=Math.random();a.mode=r<.38?'walk':r<.62?'run':r<.88?'idle':'hop';if(a.mode==='hop'){a.hops=2;a.vy=-320;a.mode='idle'}if(Math.random()<.3)a.dir*=-1;a.next=rnd(2,5)}
+    const m=w*0.5;if(a.x<m){a.x=m;a.dir=1}if(a.x>W()-m){a.x=W()-m;a.dir=-1}
+    const gy=groundY(a.lane);
+    a.el.style.width=w+'px';a.el.style.zIndex=10+Math.round(a.lane*10);
+    a.el.style.transform=`translate(${a.x-w/2}px,${gy-h-bob+a.jy}px)`;
+    a.img.style.transform=`scaleX(${-a.dir*(a.d.face||1)}) rotate(${tilt}deg) scaleY(${sq})`;
+    a.el.firstChild.style.opacity=String(Math.max(.25,1+a.jy/160));
+    a.cx=a.x;a.top=gy-h-bob+a.jy;
+  }
+  requestAnimationFrame(loop);
+}
+function burst(x,y,n,icon){for(let i=0;i<n;i++){const p=document.createElement('i');p.className='pt';p.innerHTML=icon;p.style.left=(x+rnd(-24,14))+'px';p.style.top=(y+rnd(-10,10))+'px';p.style.setProperty('--dx',rnd(-40,40)+'px');p.style.animationDelay=(i*.08)+'s';app.appendChild(p);setTimeout(()=>p.remove(),1700)}}
+function say(a,txt){document.querySelectorAll('.bub').forEach(b=>b.remove());const b=document.createElement('div');b.className='bub';b.textContent=txt;b.style.left=Math.min(Math.max(a.cx,90),W()-90)+'px';b.style.top=(a.top-8)+'px';app.appendChild(b);setTimeout(()=>b.remove(),2600)}
+function pet(a){a.hops=2;a.vy=-280;a.mode='idle';a.next=2.5;burst(a.cx,a.top+20,5,HEART);const L=LINES(a.d.name);say(a,L[Math.floor(Math.random()*L.length)]);S.hearts++;$('hearts').textContent=S.hearts;save()}
+scene.addEventListener('click',e=>{if(!actors.length)return;const r=app.getBoundingClientRect();dropTreat(e.clientX-r.left)});
+let treatEl=null;
+function dropTreat(x){
+  if(!actors.length){toastMsg('먼저 아이를 초대해 주세요');return}
+  treatEl?.remove();const t=document.createElement('div');t.className='treat';t.innerHTML=$('bTreat').querySelector('svg').outerHTML;t.style.left=(x-18)+'px';t.style.top='18%';app.appendChild(t);treatEl=t;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{t.style.top=(groundY(.5)-10)+'px'}));
+  let best=actors[0];for(const a of actors)if(Math.abs(a.x-x)<Math.abs(best.x-x))best=a;
+  setTimeout(()=>{best.tx=x},500);
+}
+function eatTreat(a){treatEl?.remove();treatEl=null;burst(a.cx,a.top+10,6,HEART);say(a,'냠냠, 맛있다!');S.hearts+=2;$('hearts').textContent=S.hearts;save()}
+$('bTreat').onclick=()=>dropTreat(rnd(.2,.8)*W());
+let toastT;function toastMsg(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:absolute;left:50%;top:40%;translate:-50% 0;z-index:60;padding:10px 16px;border-radius:14px;background:rgba(30,20,60,.85);color:#fff;font-size:15px;text-align:center;max-width:80%';app.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400)}
+
+/* 시트 */
+const open=id=>{$(id).hidden=false};const close=el=>{el.closest('.ov').hidden=true};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b));
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.hidden=true}));
+
+/* 편지 */
+function renderLetters(){$('letters').innerHTML=S.letters.slice().reverse().slice(0,30).map(l=>`<div class="letter"><small>${esc(l.to)}에게 · ${esc(l.date)}</small>${esc(l.text)}</div>`).join('')}
+$('bLetter').onclick=()=>{if(!S.dogs.length){toastMsg('먼저 아이를 초대해 주세요');return}$('toDog').innerHTML=S.dogs.map(d=>`<option value="${esc(d.id)}">${esc(d.name)}</option>`).join('');renderLetters();open('ovLetter')};
+$('sendLetter').onclick=()=>{
+  const txt=$('letterTxt').value.trim();if(!txt){$('letterTxt').focus();return}
+  const d=S.dogs.find(x=>x.id===$('toDog').value)||S.dogs[0];const n=new Date();
+  S.letters.push({to:d.name,id:d.id,text:txt,date:`${n.getFullYear()}.${n.getMonth()+1}.${n.getDate()}`});save();
+  $('letterTxt').value='';$('ovLetter').hidden=true;$('lettersN').textContent=S.letters.length;
+  const a=actors.find(x=>x.d.id===d.id);const f=document.createElement('div');f.className='fly';f.innerHTML=$('bLetter').querySelector('svg').outerHTML;
+  f.style.left=(W()/2-20)+'px';f.style.top=(H()*.72)+'px';f.style.setProperty('--fx',rnd(-80,80)+'px');app.appendChild(f);
+  setTimeout(()=>{f.remove();addSkyStar();burst(W()/2,H()*.2,4,STAR)},2300);
+  if(a)setTimeout(()=>{a.hops=3;a.vy=-320;say(a,'편지 잘 받았어! 나도 사랑해')},2500);
+};
+
+/* 목록 */
+function renderList(){
+  $('list').innerHTML=S.dogs.length?S.dogs.map(d=>`<div class="li"><img src="${d.img}" alt=""><div><b>${esc(d.name)}</b><small>${esc(d.dates||'')}</small></div><button class="del" data-flip="${esc(d.id)}">방향 바꾸기</button><button class="del" data-del="${esc(d.id)}">지우기</button></div>`).join(''):'<p class="sub">아직 초대한 아이가 없어요.</p>';
+}
+$('bList').onclick=()=>{renderList();open('ovList')};
+$('list').onclick=e=>{
+  const f=e.target.closest('[data-flip]');if(f){const d=S.dogs.find(x=>x.id===f.dataset.flip);d.face=-(d.face||1);save();return}
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.sure){S.dogs=S.dogs.filter(d=>d.id!==b.dataset.del);save();build();renderList()}
+  else{b.dataset.sure=1;b.textContent='정말 지울까요?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='지우기'}},3000)}
+};
+
+/* 등록 + 배경 지우기 */
+const cvs=$('cv'),ctx=cvs.getContext('2d',{willReadFrequently:true});
+let src=null,iw=0,ih=0,rect=null,maskArr=null,marks=null,alpha=null,tool='box',drag=null,busy=false;
+$('bAdd').onclick=()=>{$('step1').hidden=false;$('step2').hidden=true;open('ovAdd')};
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{
+    const M=520,s=Math.min(1,M/Math.max(im.width,im.height));iw=Math.round(im.width*s);ih=Math.round(im.height*s);
+    cvs.width=iw;cvs.height=ih;ctx.clearRect(0,0,iw,ih);ctx.drawImage(im,0,0,iw,ih);src=ctx.getImageData(0,0,iw,ih);
+    $('pickTxt').innerHTML='';const p=document.createElement('img');p.src=url;$('pickTxt').appendChild(p);
+    let tr=0;for(let i=3;i<src.data.length;i+=4)if(src.data[i]<200)tr++;
+    alpha=null;if(tr/(iw*ih)>0.05){alpha=new Uint8ClampedArray(iw*ih);for(let i=0;i<iw*ih;i++)alpha[i]=src.data[i*4+3]}
+    checkNext();
+  };
+  im.onerror=()=>toastMsg('이 사진은 열 수 없어요. 다른 사진(JPG/PNG)으로 해 주세요.');
+  im.src=url;
+};
+const checkNext=()=>{$('toEdit').disabled=!(src&&$('dogName').value.trim())};
+$('dogName').addEventListener('input',checkNext);
+$('toEdit').onclick=()=>{
+  if(alpha){finish();return}
+  $('step1').hidden=true;$('step2').hidden=false;
+  rect={x:iw*.08,y:ih*.06,w:iw*.84,h:ih*.9};maskArr=null;marks=new Uint8Array(iw*ih);setTool('box');$('done').disabled=true;
+  status('');draw();getCV().catch(()=>{});
+};
+function setTool(t){tool=t;document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  $('edHelp').textContent=t==='box'?'아이가 다 들어가게 손가락으로 네모를 그려 주세요.':t==='fg'?'지워진 아이의 몸을 문질러 살려 주세요.':'남은 배경을 문질러 지워 주세요.'}
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t!=='box'&&!maskArr){toastMsg('먼저 배경 지우기를 눌러 주세요');return}setTool(b.dataset.t)};
+function status(t,load){$('status').innerHTML=esc(t)+(load?'<div class="bar2"><div></div></div>':'')}
+function draw(){
+  if(!src)return;
+  if(!maskArr&&!alpha){ctx.putImageData(src,0,0);ctx.fillStyle='rgba(20,10,40,.45)';const r=rect;ctx.fillRect(0,0,iw,r.y);ctx.fillRect(0,r.y+r.h,iw,ih-r.y-r.h);ctx.fillRect(0,r.y,r.x,r.h);ctx.fillRect(r.x+r.w,r.y,iw-r.x-r.w,r.h);ctx.strokeStyle='#ff8fb1';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);return}
+  const out=ctx.createImageData(iw,ih),o=out.data,s=src.data;
+  for(let i=0,p=0;i<iw*ih;i++,p+=4){const c=((i%iw>>3)+((i/iw|0)>>3))&1?236:252;const a=alpha[i]/255;o[p]=s[p]*a+c*(1-a);o[p+1]=s[p+1]*a+c*(1-a);o[p+2]=s[p+2]*a+c*(1-a);o[p+3]=255;
+    if(marks[i]===1){o[p]=o[p]*.6;o[p+1]=o[p+1]*.6+90;o[p+2]=o[p+2]*.6}else if(marks[i]===2){o[p]=o[p]*.6+100;o[p+1]*=.6;o[p+2]*=.6}}
+  ctx.putImageData(out,0,0);
+}
+const pos=e=>{const r=cvs.getBoundingClientRect();return{x:(e.clientX-r.left)*iw/r.width,y:(e.clientY-r.top)*ih/r.height}};
+function paint(p){const R=Math.max(6,iw*.035),v=tool==='fg'?1:2;for(let y=Math.max(0,p.y-R|0);y<Math.min(ih,p.y+R);y++)for(let x=Math.max(0,p.x-R|0);x<Math.min(iw,p.x+R);x++)if((x-p.x)**2+(y-p.y)**2<R*R)marks[y*iw+x]=v}
+cvs.addEventListener('pointerdown',e=>{if(busy)return;cvs.setPointerCapture(e.pointerId);const p=pos(e);drag={p,last:p};if(tool==='box'){maskArr=null;alpha=null;$('done').disabled=true}else{paint(p);draw()}});
+cvs.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);
+  if(tool==='box'){const a=drag.p;rect={x:Math.max(0,Math.min(a.x,p.x)),y:Math.max(0,Math.min(a.y,p.y)),w:Math.abs(p.x-a.x),h:Math.abs(p.y-a.y)};draw()}
+  else{const l=drag.last,n=Math.ceil(Math.hypot(p.x-l.x,p.y-l.y)/4)||1;for(let k=1;k<=n;k++)paint({x:l.x+(p.x-l.x)*k/n,y:l.y+(p.y-l.y)*k/n});drag.last=p;draw()}});
+cvs.addEventListener('pointerup',()=>{if(!drag)return;drag=null;if(tool==='box'){if(rect.w<20||rect.h<20){rect={x:iw*.08,y:ih*.06,w:iw*.84,h:ih*.9}}draw()}else refine()});
+
+let cvP=null;
+function getCV(){
+  if(cvP)return cvP;
+  cvP=new Promise((res,rej)=>{
+    const ok=()=>window.cv&&window.cv.Mat&&window.cv.grabCut;
+    const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';s.async=true;
+    s.onerror=()=>rej(new Error('load'));
+    s.onload=()=>{const c=window.cv;if(c&&typeof c.then==='function'&&!c.Mat)c.then(m=>{if(m&&m.Mat){delete m.then;window.cv=m}})};
+    document.head.appendChild(s);
+    const t0=Date.now();const iv=setInterval(()=>{if(ok()){clearInterval(iv);res(window.cv)}else if(Date.now()-t0>70000){clearInterval(iv);rej(new Error('timeout'))}},150);
+  });
+  cvP.catch(()=>{cvP=null});
+  return cvP;
+}
+function rgbMat(cv){const m=cv.matFromImageData(src),r=new cv.Mat();cv.cvtColor(m,r,cv.COLOR_RGBA2RGB);m.delete();return r}
+function toAlpha(cv){
+  const a=new Uint8Array(iw*ih);for(let i=0;i<a.length;i++)a[i]=(maskArr[i]===1||maskArr[i]===3)?255:0;
+  const m=cv.matFromArray(ih,iw,cv.CV_8UC1,a),k=cv.Mat.ones(3,3,cv.CV_8U);
+  cv.morphologyEx(m,m,cv.MORPH_OPEN,k);cv.GaussianBlur(m,m,new cv.Size(5,5),0);
+  alpha=new Uint8ClampedArray(m.data);m.delete();k.delete();
+}
+async function cut(){
+  if(busy)return;busy=true;status('누끼 도구를 불러오는 중이에요 (처음 한 번, 약 10MB)',1);
+  let cv;try{cv=await getCV()}catch(e){busy=false;status('자동 배경 지우기를 불러오지 못했어요. 아래 ‘부드러운 원형’으로 쓸 수 있어요.');return}
+  status('배경을 지우는 중이에요',1);await new Promise(r=>setTimeout(r,60));
+  try{
+    const img=rgbMat(cv),mask=new cv.Mat(),bg=new cv.Mat(),fg=new cv.Mat();
+    const r=new cv.Rect(Math.round(rect.x),Math.round(rect.y),Math.max(10,Math.round(Math.min(rect.w,iw-rect.x-1))),Math.max(10,Math.round(Math.min(rect.h,ih-rect.y-1))));
+    cv.grabCut(img,mask,r,bg,fg,5,cv.GC_INIT_WITH_RECT);
+    maskArr=new Uint8Array(mask.data);img.delete();mask.delete();bg.delete();fg.delete();
+    toAlpha(cv);marks.fill(0);draw();setTool('fg');$('done').disabled=false;
+    status('남은 배경은 ‘지우기 붓’, 지워진 몸은 ‘살리기 붓’으로 문질러 주세요.');
+  }catch(e){status('이 사진은 자동으로 잘 안 됐어요. 네모를 다시 그리거나 ‘부드러운 원형’을 써 보세요.')}
+  busy=false;
+}
+async function refine(){
+  if(!maskArr||busy)return;busy=true;status('다듬는 중',1);await new Promise(r=>setTimeout(r,40));
+  try{
+    const cv=await getCV();
+    for(let i=0;i<maskArr.length;i++){if(marks[i]===1)maskArr[i]=1;else if(marks[i]===2)maskArr[i]=0}
+    const img=rgbMat(cv),mask=cv.matFromArray(ih,iw,cv.CV_8UC1,maskArr),bg=new cv.Mat(),fg=new cv.Mat();
+    cv.grabCut(img,mask,new cv.Rect(0,0,1,1),bg,fg,3,cv.GC_INIT_WITH_MASK);
+    maskArr=new Uint8Array(mask.data);img.delete();mask.delete();bg.delete();fg.delete();
+    for(let i=0;i<maskArr.length;i++){if(marks[i]===1)maskArr[i]=1;else if(marks[i]===2)maskArr[i]=0}
+    toAlpha(cv);draw();status('좋아요. 다 됐으면 ‘강아지별로 보내기’를 눌러 주세요.');
+  }catch(e){status('다듬기에 실패했어요. 한 번 더 문질러 보세요.')}
+  busy=false;
+}
+$('doCut').onclick=cut;
+$('soft').onclick=()=>{
+  const r=rect,cx=r.x+r.w/2,cy=r.y+r.h/2;alpha=new Uint8ClampedArray(iw*ih);
+  for(let y=0;y<ih;y++)for(let x=0;x<iw;x++){const d=Math.hypot((x-cx)/(r.w/2),(y-cy)/(r.h/2));alpha[y*iw+x]=d<.78?255:d>1?0:255*(1-(d-.78)/.22)}
+  maskArr=maskArr||new Uint8Array(iw*ih);draw();$('done').disabled=false;status('부드러운 원형으로 준비됐어요.');
+};
+$('done').onclick=finish;
+function finish(){
+  let x0=iw,y0=ih,x1=0,y1=0;for(let y=0;y<ih;y++)for(let x=0;x<iw;x++)if(alpha[y*iw+x]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<=x0){toastMsg('아이 모습이 남지 않았어요. 다시 해 주세요.');return}
+  const pad=4;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(iw-1,x1+pad);y1=Math.min(ih-1,y1+pad);
+  const w=x1-x0+1,h=y1-y0+1,c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d'),d=cx.createImageData(w,h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const si=((y+y0)*iw+x+x0),p=(y*w+x)*4;d.data[p]=src.data[si*4];d.data[p+1]=src.data[si*4+1];d.data[p+2]=src.data[si*4+2];d.data[p+3]=alpha[si]}
+  cx.putImageData(d,0,0);
+  let url=c.toDataURL('image/webp',.9);if(!url.startsWith('data:image/webp'))url=c.toDataURL('image/png');
+  const dog={id:'d'+Date.now(),name:$('dogName').value.trim(),dates:$('dogDates').value.trim(),img:url,w,h,face:1};
+  S.dogs.push(dog);
+  if(!save()){S.dogs.pop();return}
+  $('ovAdd').hidden=true;$('dogName').value='';$('dogDates').value='';$('file').value='';$('pickTxt').textContent='눌러서 사진 고르기';src=null;alpha=null;maskArr=null;$('toEdit').disabled=true;
+  build();const a=actors[actors.length-1];a.x=W()/2;a.jy=-H()*.45;a.vy=60;a.hops=1;
+  setTimeout(()=>{burst(a.cx,a.top,8,STAR);say(a,ja(dog.name,'이','')+' 도착했어!')},900);
+}
+
+build();requestAnimationFrame(loop);
+addEventListener('resize',()=>{for(const a of actors)a.x=Math.min(a.x,W()-20)});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
